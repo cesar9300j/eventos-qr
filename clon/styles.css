@@ -201,14 +201,14 @@ button {
   border: none;
   border-radius: 7px;
   padding: 12px 26px;
-  background-color: var(--color-accent);
+  background-color: var(--color-primary);
   color: var(--color-white);
   font-weight: 700;
   transition: background-color 0.2s ease;
 }
 
 .search-form button:hover {
-  background-color: #DB2777;
+  background-color: #BE185D;
 }
 
 /* ========================================
@@ -347,14 +347,14 @@ button {
 }
 
 .event-date {
-  color: var(--color-accent);
+  color: #BE185D;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.5px;
   margin-bottom: 9px;
 }
 
-.event-info h3 {
+.event-info h2 {
   color: var(--color-primary);
   font-size: 18px;
   line-height: 1.4;
@@ -788,5 +788,5 @@ button {
 }
 
 .detail-content .button:hover {
-    background-color: #EC4899;
+    background-color: #BE185D;
 }
