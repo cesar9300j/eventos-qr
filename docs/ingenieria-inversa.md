@@ -156,6 +156,37 @@ docs/img/13-lighthouse.png
 
 7. Tres mejoras que hice en mi versión (H1.3)
 
-Pendiente de implementación.
+Tras la recreación de NexoLIVE, se ejecutó Lighthouse en modo Mobile para medir el rendimiento de la versión propia. Aunque el rendimiento base era del 100%, identificamos tres áreas de mejora verificables: accesibilidad (contraste y jerarquía) y SEO.
 
-Las tres mejoras se definirán después de analizar los problemas verificables del sitio original y desarrollar la versión propia. Se documentarán junto con sus respectivas evidencias y la comparación de Lighthouse.
+A continuación, se detallan las tres mejoras aplicadas, su impacto en Lighthouse y la comparación con el sitio original.
+
+Mejora 1: Corrección de contraste de colores
+
+- Problema: Lighthouse detectó que el color rosa de la marca (`#EC4899`) sobre el fondo claro y el texto blanco sobre ese mismo rosa no tenían el contraste suficiente (fallaban el estándar WCAG).
+- Solución: Se oscureció el color de las fechas de los eventos (`.event-date`) a `#BE185D`, y se cambió el fondo del botón de búsqueda al azul principal (`#1E1B4B`).
+- Resultado: La puntuación de Accesibilidad subió de 92 a 98.
+
+Mejora 2: Jerarquía secuencial de encabezados
+
+- Problema: Lighthouse indicó que los títulos de las tarjetas usaban `<h3>` sin que existiera un `<h2>` en la estructura semántica de la sección.
+- Solución: Se cambiaron las etiquetas de los títulos de las tarjetas en `index.html` de `<h3>` a `<h2>`, y se actualizó la regla CSS correspondiente (`.event-info h2`) para mantener el diseño intacto.
+- Resultado: La puntuación de Accesibilidad subió de 98 a 100.
+
+Mejora 3: Incorporación de meta descripciones (SEO)
+
+- Problema: Lighthouse detectó que las páginas no tenían una descripción para los motores de búsqueda.
+- Solución: Se añadió la etiqueta `<meta name="description">` en el `<head>` de los tres archivos HTML (`index.html`, `eventos.html` y `detalle.html`), adaptada al contenido de cada página.
+- Resultado: La puntuación de SEO subió de 90 a 100.
+
+---
+
+Comparación final de Lighthouse: Eventbrite vs. NexoLIVE
+
+| Categoría      | Eventbrite (Original) | NexoLIVE (Inicial) | NexoLIVE (Final mejorado) |
+| :------------- | :-------------------- | :----------------- | :------------------------ |
+| Performance    | 39                    | 100                | 100                       |
+| Accessibility  | 85                    | 92                 | 100                       |
+| Best Practices | 77                    | 96                 | 96                        |
+| SEO            | 69                    | 90                 | 100                       |
+
+Evidencia visual: Se adjuntan las capturas en `docs/img/13-lighthouse.png` (Eventbrite) y `docs/img/14-lighthouse-final.png` (NexoLIVE final).
