@@ -4,33 +4,37 @@ Este proyecto usa **screaming architecture** (arquitectura que grita): al abrir 
 **de qué trata el producto**, no con qué tecnología está hecho. Cada carpeta de primer nivel es una
 **funcionalidad del negocio**, y cada funcionalidad contiene todo lo suyo: modelo, SQL, API y pantalla.
 
-> El término viene de Robert C. Martin: así como el plano de una casa "grita" *cocina*, *dormitorio*,
-> *baño*, la estructura de un sistema debe gritar *ventas*, *inventario*, *clientes*, no
-> *controllers*, *models*, *services*.
+> El término viene de Robert C. Martin: así como el plano de una casa "grita" _cocina_, _dormitorio_,
+> _baño_, la estructura de un sistema debe gritar _ventas_, _inventario_, _clientes_, no
+> _controllers_, _models_, _services_.
 
 ## Estructura
 
 ```
 src/
-├── tasks/                  ← FUNCIONALIDAD de ejemplo: reemplázala por las tuyas
-│   ├── task.model.ts       tipos + validación Zod (los usan la API y el frontend)
-│   ├── task.repository.ts  SQL escrito a mano y parametrizado
-│   ├── task.routes.ts      endpoints HTTP de la funcionalidad
-│   ├── task.api.ts         llamadas del frontend a esos endpoints
-│   └── task.view.ts        pantalla (DOM)
+├── events/                 ← Gestión de eventos y categorías
+│   └── event.model.ts
+├── attendees/              ← Registro de asistentes
+│   └── attendee.model.ts
+├── tickets/                ← Generación y control de entradas QR
+│   └── ticket.model.ts
+├── validations/            ← Validación de códigos QR y prevención de duplicados
+│   └── validation.model.ts
+├── tasks/                  ← FUNCIONALIDAD de ejemplo (se elimina al final del Sprint)
+│   ├── task.model.ts  task.repository.ts  task.routes.ts  task.api.ts  task.view.ts
 ├── shared/                 ← lo técnico y reutilizable, sin reglas de ningún negocio
 │   ├── config.ts  db.ts  logger.ts  http-client.ts  operation-log.ts
-│   ├── structures/         tus estructuras de datos (E3): pila, lista, cola, tabla hash
-│   └── algorithms/         tus algoritmos (E4): ordenamiento, búsqueda, benchmark
+│   ├── structures/         estructuras de datos (pila, lista, cola, tabla hash)
+│   └── algorithms/         algoritmos (ordenamiento, búsqueda, benchmark)
 └── app/                    ← arranque: conecta las funcionalidades
-    ├── server.ts           arranca la API y maneja las señales (SIGINT, SIGTERM)
+    ├── server.ts           arranca la API y maneja las señales
     ├── create-app.ts       monta las rutas de cada funcionalidad
-    └── web/                index.html, main.ts (arranca las pantallas), styles.css
+    └── web/                index.html, main.ts, styles.css
 ```
 
 ## Cómo se ve en un producto real
 
-Ejemplo, proyecto 1 · *Punto de venta para bodega*:
+Ejemplo, proyecto 1 · _Punto de venta para bodega_:
 
 ```
 src/
@@ -49,15 +53,15 @@ Sin leer una línea de código se sabe que es un sistema de ventas. Con capas t�
 
 ## Reglas
 
-| Regla | Por qué |
-| --- | --- |
-| Una carpeta por funcionalidad, con nombre del negocio en inglés y en plural (`sales`, `appointments`) | La estructura cuenta qué hace el producto |
-| Cada funcionalidad tiene su `*.model.ts` | Sus tipos son el contrato entre API, base de datos y pantalla |
-| Prohibidas en `src/` las carpetas por capa técnica: `controllers`, `models`, `services`, `routes`, `views`, `utils`, `lib`, `server`, `web`… | Repartirían una funcionalidad en cinco lugares |
-| `shared/` no importa nada de ninguna funcionalidad | Lo compartido no puede depender del negocio |
-| Las funcionalidades no importan nada de `app/` | `app/` conecta las funcionalidades, no al revés |
-| Una funcionalidad puede usar otra solo a través de su `*.model.ts` o su repositorio | Así el acoplamiento se ve y se controla |
-| Las migraciones viven en `db/migrations/` | PostgreSQL necesita un único orden de migraciones |
+| Regla                                                                                                                                        | Por qué                                                       |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Una carpeta por funcionalidad, con nombre del negocio en inglés y en plural (`sales`, `appointments`)                                        | La estructura cuenta qué hace el producto                     |
+| Cada funcionalidad tiene su `*.model.ts`                                                                                                     | Sus tipos son el contrato entre API, base de datos y pantalla |
+| Prohibidas en `src/` las carpetas por capa técnica: `controllers`, `models`, `services`, `routes`, `views`, `utils`, `lib`, `server`, `web`… | Repartirían una funcionalidad en cinco lugares                |
+| `shared/` no importa nada de ninguna funcionalidad                                                                                           | Lo compartido no puede depender del negocio                   |
+| Las funcionalidades no importan nada de `app/`                                                                                               | `app/` conecta las funcionalidades, no al revés               |
+| Una funcionalidad puede usar otra solo a través de su `*.model.ts` o su repositorio                                                          | Así el acoplamiento se ve y se controla                       |
+| Las migraciones viven en `db/migrations/`                                                                                                    | PostgreSQL necesita un único orden de migraciones             |
 
 `tests/unit/architecture.test.ts` comprueba estas reglas en cada `npm test` y en la CI. Si alguien crea
 `src/controllers/`, la CI queda en rojo.
