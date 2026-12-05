@@ -4,15 +4,21 @@ const idSchema = z.number().int().positive();
 
 export const eventSchema = z.object({
   id: idSchema,
-  title: z.string().min(1),
-  description: z.string(),
+  title: z.string().min(1).max(120),
+  description: z.string().nullable(),
   event_date: z.coerce.date(),
-  location: z.string().min(1),
-  capacity: z.number().int(),
-  status: z.string().min(1),
+  location: z.string().min(1).max(255),
+  capacity: z.number().int().positive(),
+  status: z.string().min(1).max(50),
 });
 
 export type Event = z.infer<typeof eventSchema>;
+
+export const eventInputSchema = eventSchema.omit({
+  id: true,
+});
+
+export type EventInput = z.infer<typeof eventInputSchema>;
 
 export const categorySchema = z.object({
   id: idSchema,
