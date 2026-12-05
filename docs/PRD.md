@@ -36,18 +36,25 @@ Permitir que los organizadores validen las entradas mediante códigos QR en meno
 5. Validar los códigos QR mediante la cámara de un dispositivo.
 6. Evitar que una misma entrada sea utilizada más de una vez.
 
-### Funcionalidades → carpetas de `src/` (screaming architecture)
+### **Organización de funcionalidades por módulos**
 
-Cada funcionalidad del alcance será una carpeta en `src/`. Nómbralas en inglés y en plural.
+El sistema NexoLIVE utiliza una arquitectura organizada por funcionalidades del producto. Las seis funcionalidades definidas para el MVP se agrupan en cuatro módulos principales dentro de `src/`, evitando crear carpetas independientes para operaciones que pertenecen a una misma funcionalidad.
 
-| Funcionalidad                  | Carpeta             |
-| ------------------------------ | ------------------- |
-| Administración de eventos      | src/events          |
-| Registro de asistentes         | src/attendees       |
-| Generación de entradas QR      | src/tickets         |
-| Consulta de entradas           | src/ticket-lists    |
-| Validación de códigos QR       | src/validations     |
-| Control de entradas duplicadas | src/access-controls |
+| Módulo       | Funcionalidades agrupadas                                                       | Ubicación          |
+| ------------ | ------------------------------------------------------------------------------- | ------------------ |
+| Eventos      | Administración de eventos y gestión de sus categorías.                          | `src/events/`      |
+| Asistentes   | Registro y administración de asistentes.                                        | `src/attendees/`   |
+| Entradas     | Generación de entradas digitales con códigos QR únicos y consulta de entradas.  | `src/tickets/`     |
+| Validaciones | Validación de códigos QR con cámara y prevención del uso duplicado de entradas. | `src/validations/` |
+
+**Criterios de organización:**
+
+- La consulta de entradas forma parte del módulo `tickets`; por tanto, no requiere una carpeta independiente llamada `ticket-lists`.
+- La prevención del uso duplicado de entradas forma parte del proceso de validación; por tanto, no requiere una carpeta independiente llamada `access-controls`.
+- La gestión de categorías se integra en el módulo `events`, de acuerdo con el modelo de datos aprobado, que contempla las tablas `categories` y `event_categories`.
+- Cada módulo mantiene sus propios modelos y, conforme avance la implementación, incorporará las consultas SQL, rutas y demás componentes correspondientes a su responsabilidad.
+
+Esta organización mantiene las seis funcionalidades del MVP y establece cuatro módulos principales, agrupados según sus responsabilidades dentro del sistema.
 
 ## 5. Fuera de alcance
 
