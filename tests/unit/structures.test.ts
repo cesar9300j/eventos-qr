@@ -2,22 +2,28 @@
 // Cuando implementes cada una, reemplaza `it.todo` por pruebas reales.
 // Criterio de H8.1: al menos 20 pruebas unitarias en verde al final del semestre.
 
-//Importamos las herramientas de Vitest que usaremos para probar.
+// Importamos las herramientas de Vitest que usaremos para probar.
 // describe: para agrupar pruebas. it: para una prueba individual. expect: para verificar. 
 import { describe, it, expect } from 'vitest';
 
-//Importamos la clase DoublyLinkedList. El '.js' es una regla de TypeScript para cuando el código se compile.
+// Importamos la clase DoublyLinkedList. El '.js' es una regla de TypeScript para cuando el código se compile.
 import { DoublyLinkedList } from '../../src/shared/structures/linked-list.js';
 
-//Importamos tu clase UndoRedoManager desde su archivo.
+// Importamos tu clase UndoRedoManager desde su archivo.
 import { UndoRedoManager } from '../../src/shared/structures/undo-redo.js';
 
-// 'import' significa que vamos a traer código de otro archivo. | '{ Queue }' es el nombre exacto de la clase que queremos traer. |'from ...' indica la ruta del archivo:
+// 'import' significa que vamos a traer código de otro archivo. | '{ Queue }' es el nombre exacto de la clase que queremos traer. |'from ...' indica la ruta del archivo.
 import { Queue } from '../../src/shared/structures/queue.js';
 
-//H3.1-LISTA DOBLEMENTE ENLAZADA
+// Importamos la clase HashTable desde su archivo.
+import { HashTable } from '../../src/shared/structures/hash-table.js';
 
-//Abrimos el "grupo" de pruebas para la Lista Doblemente Enlazada (H3.1)
+
+// ==========================================
+// H3.1-LISTA DOBLEMENTE ENLAZADA
+// ==========================================
+
+// Abrimos el "grupo" de pruebas para la Lista Doblemente Enlazada (H3.1)
 describe('DoublyLinkedList (H3.1)', () => {
   
   //Primera prueba: verificar que se agregan bien al inicio y al final.
@@ -52,7 +58,10 @@ describe('DoublyLinkedList (H3.1)', () => {
   });// Cerramos el grupo de pruebas de la lista.
 });
 
+
+// ==========================================
 // H3.2 - GESTOR DE DESHACER/REHACER
+// ==========================================
 
 // Abrimos el "grupo" de pruebas para tu gestor de Deshacer/Rehacer (H3.2).
 describe('UndoRedoManager (H3.2)', () => {
@@ -96,7 +105,9 @@ describe('UndoRedoManager (H3.2)', () => {
 });
 
 
+// ==========================================
 // H3.3 - COLA
+// ==========================================
 
 describe('Queue (H3.3)', () => {
   
@@ -153,13 +164,91 @@ describe('Queue (H3.3)', () => {
 });
 
 
+// ==========================================
 // H3.4 - TABLA HASH (PENDIENTE)
-// Grupo de pruebas pendientes para la Tabla Hash (H3.4).
-describe('HashTable (H3.4)', () => {  
-  it.todo('set y get guardan y recuperan por clave');
-  it.todo('resuelve colisiones sin perder datos');
-  it.todo('crece (rehash) al superar el factor de carga');
-  it.todo('busca en tiempo constante promedio con 10.000 claves');
+// ==========================================
+
+describe('HashTable (H3.4)', () => {
+  
+  // PRUEBA 1: Guardar y recuperar valores básicos.
+  it('set y get guardan y recuperan por clave', () => {
+    const table = new HashTable<string>(); // Creamos una tabla vacía.
+    
+    // Guardamos dos valores diferentes.
+    table.set("usuario1", "Cesar");
+    table.set("usuario2", "Maria");
+    
+    // Verificamos que los recupere correctamente.
+    expect(table.get("usuario1")).toBe("Cesar");
+    expect(table.get("usuario2")).toBe("Maria");
+    
+    // Verificamos que una clave que no existe devuelva undefined.
+    expect(table.get("usuario3")).toBe(undefined);
+    
+    // Verificamos que el tamaño sea 2.
+    expect(table.size).toBe(2);
+  });
+
+  // PRUEBA 2: Manejo de colisiones (cuando dos claves caen en el mismo cajón).
+  it('resuelve colisiones sin perder datos', () => {
+    const table = new HashTable<number>();
+    
+    // Insertamos 100 elementos. Al ser más de 64 (la capacidad inicial), 
+    // forzamos a que hayan colisiones en varios cajones.
+    for (let i = 0; i < 100; i++) {
+      table.set("clave_" + i, i);
+    }
+    
+    // Verificamos que el tamaño sea exactamente 100 (no se perdió ninguno).
+    expect(table.size).toBe(100);
+    
+    // Verificamos que podamos recuperar el primero y el último.
+    expect(table.get("clave_0")).toBe(0);
+    expect(table.get("clave_99")).toBe(99);
+  });
+
+  // PRUEBA 3: Rehash (expansión de la tabla).
+  it('crece (rehash) al superar el factor de carga', () => {
+    const table = new HashTable<string>();
+    
+    // Insertamos 49 elementos. (49 / 64 = 0.76).
+    // Al pasar de 0.75, la tabla debería duplicar su tamaño automáticamente.
+    for (let i = 0; i < 49; i++) {
+      table.set("k" + i, "v" + i);
+    }
+    
+    // Verificamos que el tamaño sea 49 y que los datos se mantengan.
+    expect(table.size).toBe(49);
+    expect(table.get("k0")).toBe("v0");
+    expect(table.get("k48")).toBe("v48");
+  });
+
+  // PRUEBA 4: Rendimiento con 10.000 registros (Requisito del profesor).
+  it('busca en tiempo constante promedio con 10.000 claves', () => {
+    const table = new HashTable<number>();
+    const cantidad = 10000; // 10.000 registros.
+    
+    // 1. Insertamos los 10.000 registros.
+    for (let i = 0; i < cantidad; i++) {
+      table.set("id_" + i, i);
+    }
+    expect(table.size).toBe(cantidad);
+    
+    // 2. Medimos el tiempo de búsqueda de 10.000 registros.
+    const startTime = performance.now(); // Inicia el cronómetro.
+    
+    for (let i = 0; i < cantidad; i++) {
+      table.get("id_" + i); // Buscamos cada uno de los 10.000.
+    }
+    
+    const endTime = performance.now(); // Detiene el cronómetro.
+    const timeTaken = endTime - startTime; // Calcula el tiempo total.
+    
+    // 3. Verificamos que el tiempo total sea menor a 50 milisegundos.
+    // (Si no tuviéramos función hash o colisiones bien manejadas, tardaría muchísimo más).
+    expect(timeTaken).toBeLessThan(50);
+  });
+
 });
 
 
