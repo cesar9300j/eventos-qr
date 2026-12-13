@@ -12,6 +12,9 @@ import { DoublyLinkedList } from '../../src/shared/structures/linked-list.js';
 //Importamos tu clase UndoRedoManager desde su archivo.
 import { UndoRedoManager } from '../../src/shared/structures/undo-redo.js';
 
+// 'import' significa que vamos a traer código de otro archivo. | '{ Queue }' es el nombre exacto de la clase que queremos traer. |'from ...' indica la ruta del archivo:
+import { Queue } from '../../src/shared/structures/queue.js';
+
 //H3.1-LISTA DOBLEMENTE ENLAZADA
 
 //Abrimos el "grupo" de pruebas para la Lista Doblemente Enlazada (H3.1)
@@ -93,12 +96,60 @@ describe('UndoRedoManager (H3.2)', () => {
 });
 
 
-// H3.3 - COLA (PENDIENTE)
-// Grupo de pruebas pendientes para la Cola (H3.3).
+// H3.3 - COLA
+
 describe('Queue (H3.3)', () => {
-  // it.todo significa "esto es una prueba pendiente". Vitest lo ignora pero no da error.
-  it.todo('dequeue devuelve en el mismo orden en que entraron (FIFO)');
-  it.todo('dequeue es O(1) con 100.000 elementos');
+  
+  // PRUEBA 1: Verifica el orden FIFO (First In, First Out)
+  it('dequeue devuelve en el mismo orden en que entraron (FIFO)', () => {
+    // 1. Creamos una cola vacía que guardará textos (strings).
+    const queue = new Queue<string>();
+    
+    // 2. Metemos tres elementos en orden (simulando turnos de atención).
+    queue.enqueue("Turno 1");
+    queue.enqueue("Turno 2");
+    queue.enqueue("Turno 3");
+    
+    // 3. Al sacar (dequeue), el primero que entró ("Turno 1") debe ser el primero en salir.
+    expect(queue.dequeue()).toBe("Turno 1");
+    // 4. Luego, al volver a sacar, debe salir el "Turno 2".
+    expect(queue.dequeue()).toBe("Turno 2");
+    
+    // 5. Comprobamos que `peek` nos muestre al que sigue en la fila sin sacarlo. (Debe ser el "turno 3").
+    expect(queue.peek()).toBe("Turno 3");
+  });
+
+  // PRUEBA 2: Verifica el rendimiento O(1) con 100.000 elementos
+  it('dequeue es O(1) con 100.000 elementos', () => {
+    // 1. Creamos una cola vacía que guardará números.
+    const queue = new Queue<number>();
+    const cantidad = 100000; // Definimos la cantidad de elementos para la prueba.
+    
+    // 2. Llenamos la cola usando un bucle for (para no escribir 100.000 líneas)
+    //Esto mete los números del 0 al 99.999.
+    for (let i = 0; i < cantidad; i++) {
+      queue.enqueue(i);
+    }
+    
+    // 3. Comprobamos que efectivamente se llenó con los 100.000 elementos.
+    expect(queue.size).toBe(cantidad);
+    
+    // 4. Medimos el tiempo que tarda en sacar el primer elemento.
+    const startTime = performance.now(); // Guarda el tiempo exacto de inicio.
+    const firstItem = queue.dequeue(); // Saca al primer elemento (el número 0).
+    const endTime = performance.now(); // Guarda el tiempo exacto de finalización.
+    
+    // 5. Verificaciones de que el elemento sacado sea el correcto.
+    expect(firstItem).toBe(0); // El primer elemento que metimos fue el 0.
+
+    //6. Verificamos que el tamaño de la cola bajó correctamente.
+    expect(queue.size).toBe(cantidad - 1); // El tamaño bajó a 99.999.
+    
+    // 7. Verificamos que el tiempo de ejecución fue menor a 1 milisegundo.
+    // Si hubiéramos usado un arreglo con shift(), esto habría tardado mucho más.
+    const timeTaken = endTime - startTime;
+    expect(timeTaken).toBeLessThan(1); 
+  });
 });
 
 
