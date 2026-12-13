@@ -5,18 +5,18 @@
 // Pista: guarda referencias a `head` (primero) y `tail` (último) y un contador.
 // Completa los métodos y activa las pruebas en tests/unit/structures.test.ts.
 export class ListNode<T> {
-  public data: T;
-  public next: ListNode<T>| null = null;
-  public prev: ListNode<T>| null = null;
+  public data: T; //Crea un puntero llamado data que guardará el valor (texto, número, etc.)
+  public next: ListNode<T>| null = null; //Crea un puntero que dice "quién viene después". Como el nodo es nuevo, al principio no tiene a nadie después, por eso es null.
+  public prev: ListNode<T>| null = null; //Crea un puntero que dice "quién viene antes". Al principio nadie, por eso "null".
 
-  constructor(data:T){
+  constructor(data:T){  //Es la función que se ejecuta al crear un nodo. Recibe el dato y lo guarda en la caja.
     this.data = data;
   }
 }
 export class DoublyLinkedList<T> {
-  public head: ListNode<T>|null = null;
-  public tail: ListNode<T>|null = null;
-  public length: number = 0;
+  public head: ListNode<T>|null = null; // head: Aqui la lista guardará cuál es su primer nodo.
+  public tail: ListNode<T>|null = null; // tail: Aqui guardará cuál es su ultimo nodo.
+  public length: number = 0; // length: Aqui llevará la cuenta de cuántos nodos hay (empieza en 0).
   append(value: T): void {
     const newNode = new ListNode(value);
 

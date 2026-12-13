@@ -1,60 +1,114 @@
 // Pruebas pendientes de tus estructuras de datos (épica E3).
 // Cuando implementes cada una, reemplaza `it.todo` por pruebas reales.
 // Criterio de H8.1: al menos 20 pruebas unitarias en verde al final del semestre.
+
+//Importamos las herramientas de Vitest que usaremos para probar.
+// describe: para agrupar pruebas. it: para una prueba individual. expect: para verificar. 
 import { describe, it, expect } from 'vitest';
+
+//Importamos la clase DoublyLinkedList. El '.js' es una regla de TypeScript para cuando el código se compile.
 import { DoublyLinkedList } from '../../src/shared/structures/linked-list.js';
 
+//Importamos tu clase UndoRedoManager desde su archivo.
+import { UndoRedoManager } from '../../src/shared/structures/undo-redo.js';
+
+//H3.1-LISTA DOBLEMENTE ENLAZADA
+
+//Abrimos el "grupo" de pruebas para la Lista Doblemente Enlazada (H3.1)
 describe('DoublyLinkedList (H3.1)', () => {
+  
+  //Primera prueba: verificar que se agregan bien al inicio y al final.
     it('append y prepend agregan al final y al inicio', () => {
-    //1. Preparamos el terreno (Arrange)
       const list = new DoublyLinkedList<number>(); // Creamos una lista vacia de números.
-
-    //2. Ejecutamos las acciones (Act)
-    list.append(10);// Agregamos el 10 al final. -> [10]
-    list.append(20);// Agregamos el 20 al final. -> [10, 20]
-    list.prepend(5);// Agregamos el 5 al inicio. -> [5, 10, 20]
-    
-    // 3. Comprobamos los resultados (Assert)
-    expect(list.size).toBe(3);// "Espero que el tamaño de la lista sea exactamente 3"
-    expect(list.toArray()).toEqual([5, 10, 20]);// "Espero que al convertir la lista a un arreglo, sea igual a [5, 10, 20]"
+      list.append(10); // Agregamos el 10 al final. -> [10].
+      list.append(20); // Agregamos el 20 al final. -> [10, 20].
+      list.prepend(5); // Agregamos el 5 al inicio. -> [5, 10, 20].
+      expect(list.size).toBe(3); // "Espero que el tamaño de la lista sea exactamente 3".
+      expect(list.toArray()).toEqual([5, 10, 20]); // "Espero que al convertir la lista a un arreglo, sea igual a [5, 10, 20]".
   });
 
+  //Segunda prueba: verificar que se elimina un nodo por su índice.
   it('removeAt elimina por posición y reconecta los vecinos', () => {
-    //1. Preparamos: Creamos una lista de textos (strings)
-    const list = new DoublyLinkedList<string>();
-    list.append("A");// [A]
-    list.append("B");// [A, B]
-    list.append("C");// [A, B, C] 
-    
-    // 2. Acción: Borramos el índice 1 (que es la "B")
-    const removed = list.removeAt(1);
-    
-    // 3. Comprobación:
-    expect(removed).toBe("B");// ¿El método devolvió el dato borrado ("B")?
-    expect(list.size).toBe(2);// ¿El tamaño bajó a 2?
-    expect(list.toArray()).toEqual(["A", "C"]);// ¿La lista quedó como ["A", "C"]?
+    const list = new DoublyLinkedList<string>(); // 1. Preparamos: Creamos una lista de textos (strings)
+    list.append("A"); // [A]
+    list.append("B"); // [A, B]
+    list.append("C"); // [A, B, C] 
+    const removed = list.removeAt(1);           // 2. Acción: Borramos el índice 1 (que es la "B")
+    expect(removed).toBe("B");                  // 3. Comprobación: ¿El método devolvió el dato borrado ("B")?
+    expect(list.size).toBe(2);                  // ¿El tamaño bajó a 2?
+    expect(list.toArray()).toEqual(["A", "C"]); // ¿La lista quedó como ["A", "C"]?
   });
 
+  // Tercera prueba: verificar que el método toArray recorre bien la lista.
   it('toArray recorre de inicio a fin', () => {
-    //1. Preparamos una lista de números
-    const list = new DoublyLinkedList<number>();
-    list.append(1);// [1] (al final)
-    list.prepend(0);// [0, 1] (al inicio) 
-    list.append(2);// [0, 1, 2] (al final)
-    
-    // 2. Comprobación: Al pasarlo a arreglo normal, debe estar en ese orden.
-    expect(list.toArray()).toEqual([0, 1, 2]);
-  });
+    const list = new DoublyLinkedList<number>();   //1. Preparamos una lista de números
+    list.append(1);                                // [1] (al final)
+    list.prepend(0);                              // [0, 1] (al inicio) 
+    list.append(2);                               // [0, 1, 2] (al final)
+    expect(list.toArray()).toEqual([0, 1, 2]);    // 2. Comprobación: Al pasarlo a arreglo normal, debe estar en ese orden [0, 1, 2].
+  });// Cerramos el grupo de pruebas de la lista.
 });
 
+// H3.2 - GESTOR DE DESHACER/REHACER
+
+// Abrimos el "grupo" de pruebas para tu gestor de Deshacer/Rehacer (H3.2).
+describe('UndoRedoManager (H3.2)', () => {
+  
+  // PRUEBA 1: Verifica el flujo básico de deshacer (LIFO). El último entra, el primero sale.
+  it('guarda acciones y las deshace en orden inverso (LIFO)', () => {
+    const manager = new UndoRedoManager<string>();  // Creamos un gestor vacío que manejará textos (strings). Luego registramos tres acciones simulando lo que haría el usuario.
+    manager.record("Acción 1"); // Registramos acción 1.
+    manager.record("Acción 2"); // Registramos acción 2.
+    manager.record("Acción 3"); // Registramos acción 3.
+    // Esperamos que al Deshacer. nos devuelva la acción 3 (la última) | expect(...).toBe(...) significa "Espero que el resultado sea exactamente este".
+    expect(manager.undo()).toBe("Acción 3");
+    //Volvemos a deshacer. Ahora debe salir la Acción 2.
+    expect(manager.undo()).toBe("Acción 2");
+    // Comprobamos que aún queda algo por deshacer (la Acción 1) | .toBe(true) significa "Espero que esto sea verdadero".
+    expect(manager.canUndo()).toBe(true);
+  });
+
+  // PRUEBA 2: Verifica que se puede recuperar lo deshecho
+  it('permite rehacer una acción deshecha', () => {
+    const manager = new UndoRedoManager<string>();
+    manager.record("Acción 1");
+    manager.record("Acción 2");
+    manager.undo(); // Deshacemos la última acción (la Acción 2).
+    expect(manager.canRedo()).toBe(true); // Esperamos que el sistema diga que ahora sí se puede rehacer.
+    expect(manager.redo()).toBe("Acción 2"); // Al rehacer, esperamos recuperar la acción 2.
+    expect(manager.canRedo()).toBe(false); // Después de rehacer, la pila de rehacer debe estar vacía (false).
+  });
+
+  // PRUEBA 3: Verificar que al registrar algo nuevo, se borra la historia de rehacer.
+  it('vacía la pila de rehacer si se registra una nueva acción', () => {
+    const manager = new UndoRedoManager<string>();
+    manager.record("Acción 1");
+    manager.record("Acción 2");
+    manager.undo(); // Deshacemos la acción 2.
+    expect(manager.canRedo()).toBe(true); // Confirmamos que hay algo para rehacer.
+    manager.record("Acción 3");// 2. El usuario hace algo completamente nuevo.
+    //Al hacer algo nuevo, la historia cambia. Ya no podemos rehacer la Acción 2.
+    expect(manager.canRedo()).toBe(false);// Esperamos que lo que estaba en rehacer se haya borrado (false).
+  });// Cerramos el grupo de pruebas del gestor.
+});
+
+
+// H3.3 - COLA (PENDIENTE)
+// Grupo de pruebas pendientes para la Cola (H3.3).
 describe('Queue (H3.3)', () => {
+  // it.todo significa "esto es una prueba pendiente". Vitest lo ignora pero no da error.
   it.todo('dequeue devuelve en el mismo orden en que entraron (FIFO)');
   it.todo('dequeue es O(1) con 100.000 elementos');
 });
 
-describe('HashTable (H3.4)', () => {
+
+// H3.4 - TABLA HASH (PENDIENTE)
+// Grupo de pruebas pendientes para la Tabla Hash (H3.4).
+describe('HashTable (H3.4)', () => {  
   it.todo('set y get guardan y recuperan por clave');
   it.todo('resuelve colisiones sin perder datos');
   it.todo('crece (rehash) al superar el factor de carga');
   it.todo('busca en tiempo constante promedio con 10.000 claves');
 });
+
+
