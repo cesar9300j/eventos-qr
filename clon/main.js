@@ -97,3 +97,73 @@ categoryButtons.forEach((button) => {
         filterEvents();
     });
 });
+
+// ========================================
+// H3.2 - DESHACER Y REHACER (Ctrl+Z / Ctrl+Y)
+// ========================================
+
+// 1. Creamos dos arreglos vacíos que funcionarán como nuestras "Pilas" (Stacks).
+// La pila de deshacer guardará el historial de lo que escribes.
+// La pila de rehacer guardará lo que vas deshaciendo.
+let undoStack = [];
+let redoStack = [];
+
+// 2. Escuchamos cada vez que el usuario escribe en el buscador para guardar su estado.
+if (searchInput) {
+  searchInput.addEventListener("input", () => {
+    // Guardamos el texto actual en la pila de deshacer.
+    // Solo lo guardamos si es diferente al último que guardamos (para no llenar la pila de basura).
+    if (undoStack[undoStack.length - 1] !== searchInput.value) {
+      undoStack.push(searchInput.value);
+      // Regla de oro: Si el usuario escribe algo nuevo, la pila de rehacer se vacía.
+      redoStack = []; 
+    }
+  });
+}
+
+// 3. Escuchamos el teclado en toda la página.
+document.addEventListener("keydown", (event) => {
+  
+  // --- LÓGICA PARA DESHACER (Ctrl + Z) ---
+  // Verificamos si se presionó la tecla Ctrl y la tecla Z.
+  if (event.ctrlKey && event.key.toLowerCase() === "z") {
+    // Evitamos que el navegador haga su propia acción por defecto.
+    event.preventDefault(); 
+
+    // Si hay más de un elemento en la pila (porque el primero siempre es el inicio)...
+    if (undoStack.length > 1) {
+      // Sacamos el estado actual y lo mandamos a la pila de rehacer.
+      const currentState = undoStack.pop();
+      redoStack.push(currentState);
+
+      // Tomamos el estado anterior (el que quedó en la cima de la pila).
+      const previousState = undoStack[undoStack.length - 1];
+
+      // Aplicamos ese estado anterior al buscador y filtramos los eventos.
+      if (searchInput) {
+        searchInput.value = previousState;
+        filterEvents(); // Reutilizamos tu función de filtrado.
+      }
+    }
+  }
+
+  // --- LÓGICA PARA REHACER (Ctrl + Y) ---
+  // Verificamos si se presionó la tecla Ctrl y la tecla Y.
+  if (event.ctrlKey && event.key.toLowerCase() === "y") {
+    event.preventDefault();
+
+    // Si hay algo en la pila de rehacer...
+    if (redoStack.length > 0) {
+      // Sacamos ese estado de la pila de rehacer.
+      const stateToRedo = redoStack.pop();
+      // Lo volvemos a poner en la pila de deshacer.
+      undoStack.push(stateToRedo);
+
+      // Aplicamos el estado al buscador y filtramos.
+      if (searchInput) {
+        searchInput.value = stateToRedo;
+        filterEvents(); // Reutilizamos tu función de filtrado.
+      }
+    }
+  }
+});
