@@ -196,3 +196,144 @@ document.addEventListener("keydown", (event) => {
     }
   }
 });
+
+// ========================================
+// H4.1.b - ORDENAMIENTO DE EVENTOS
+// ========================================
+// Usa mergeSort y quickSort (escritos a mano en src/shared/algorithms/sort.ts)
+// para ordenar las tarjetas de eventos segun el criterio que elija el usuario.
+// El usuario elige entre 3 criterios: fecha, titulo o categoria.
+
+// Referencia al selector de criterio de orden (creado en el HTML de index y eventos)
+const sortSelect = document.querySelector("#sort-select"); // Selector <select> donde el usuario elige el criterio
+
+// --- ALGORITMOS DE ORDENAMIENTO (version JS, copia de sort.ts) ---
+
+// Mergesort: divide el arreglo a la mitad, ordena cada mitad, y las une.
+// Es ESTABLE: si dos elementos son iguales, conservan su orden original.
+function mergeSort(items, compare) {
+    // Caso base: 0 o 1 elemento ya esta ordenado (devolvemos copia)
+    if (items.length <= 1) {
+        return [...items]; // Copia del arreglo (no devolvemos el original)
+    }
+    // Punto medio para dividir en dos mitades
+    const middle = Math.floor(items.length / 2);
+    // Ordenar cada mitad recursivamente (llamada a si misma)
+    const left = mergeSort(items.slice(0, middle), compare); // Mitad izquierda ordenada
+    const right = mergeSort(items.slice(middle), compare); // Mitad derecha ordenada
+    // Combinar las dos mitades ya ordenadas en un solo arreglo ordenado
+    return merge(left, right, compare);
+}
+
+// Funcion auxiliar (no exportada): une dos arreglos YA ordenados en uno solo
+function merge(left, right, compare) {
+    const result = []; // Arreglo donde guardamos el resultado
+    let i = 0; // Indice para recorrer el arreglo izquierdo
+    let j = 0; // Indice para recorrer el arreglo derecho
+    // Mientras ambos arreglos tengan elementos, comparamos y elegimos el menor
+    while (i < left.length && j < right.length) {
+        // El <= 0 preserva la estabilidad: en empate gana el de la izquierda
+        if (compare(left[i], right[j]) <= 0) {
+            result.push(left[i]); // El de la izquierda va primero
+            i++; // Avanzamos el indice izquierdo
+        } else {
+            result.push(right[j]); // El de la derecha va primero
+            j++; // Avanzamos el indice derecho
+        }
+    }
+    // Copiar lo que sobro de la izquierda (ya esta ordenado)
+    while (i < left.length) {
+        result.push(left[i]);
+        i++;
+    }
+    // Copiar lo que sobro de la derecha (ya esta ordenado)
+    while (j < right.length) {
+        result.push(right[j]);
+        j++;
+    }
+    // Devolver el arreglo combinado
+    return result;
+}
+
+// Quicksort: elige un pivote, particiona en menores/iguales/mayores, y ordena recursivamente.
+function quickSort(items, compare) {
+    // Caso base: 0 o 1 elemento ya esta ordenado
+    if (items.length <= 1) {
+        return [...items]; // Copia del arreglo
+    }
+    // Pivote en el MEDIO (evita degradacion con arreglos ya ordenados)
+    const pivot = items[Math.floor(items.length / 2)];
+    // Particionar en 3 grupos usando filter (crea arreglos nuevos)
+    const left = items.filter((x) => compare(x, pivot) < 0); // Elementos menores que el pivote
+    const middle = items.filter((x) => compare(x, pivot) === 0); // Elementos iguales al pivote
+    const right = items.filter((x) => compare(x, pivot) > 0); // Elementos mayores que el pivote
+    // Ordenar izquierda y derecha recursivamente, y concatenar con el medio
+    return [...quickSort(left, compare), ...middle, ...quickSort(right, compare)];
+}
+
+// --- COMPARADORES PARA LAS TARJETAS ---
+// Cada comparador recibe dos tarjetas (DOM <article>) y devuelve:
+//   < 0  ->  la primera va antes
+//   > 0  ->  la segunda va antes
+//   = 0  ->  son iguales
+
+// Comparar por fecha: usa el atributo data-date (formato ISO YYYY-MM-DD).
+// El formato ISO ordena lexicograficamente igual que cronologicamente.
+function compareByDate(a, b) {
+    const da = a.dataset.date || ""; // Fecha de la primera tarjeta (o "" si falta)
+    const db = b.dataset.date || ""; // Fecha de la segunda tarjeta
+    return da.localeCompare(db); // Comparacion de strings (ISO -> orden correcto)
+}
+
+// Comparar por titulo: lee el h2 (index.html) o h3 (eventos.html) de la tarjeta.
+// Convertimos a minusculas para que "Noche" y "noche" se traten igual.
+function compareByTitle(a, b) {
+    const ta = (a.querySelector("h2, h3")?.textContent || "").trim().toLowerCase(); // Titulo de la primera
+    const tb = (b.querySelector("h2, h3")?.textContent || "").trim().toLowerCase(); // Titulo de la segunda
+    return ta.localeCompare(tb); // Comparacion alfabetica
+}
+
+// Comparar por categoria: lee el texto del <span> dentro de .event-image.
+// Ej: "CONCIERTO", "TECNOLOGIA", "ARTE Y CULTURA".
+function compareByCategory(a, b) {
+    const ca = (a.querySelector(".event-image span")?.textContent || "").trim().toLowerCase(); // Categoria de la primera
+    const cb = (b.querySelector(".event-image span")?.textContent || "").trim().toLowerCase(); // Categoria de la segunda
+    return ca.localeCompare(cb); // Comparacion alfabetica
+}
+
+// --- FUNCION QUE APLICA EL ORDEN ---
+// Lee el criterio del selector, ordena las tarjetas y las vuelve a colocar en el DOM.
+function applySort() {
+    // Si no existe el selector o la grilla, no hay nada que hacer (salir silenciosamente)
+    if (!sortSelect || !eventGrid) return;
+
+    // Leer el criterio elegido por el usuario (valor de la <option> seleccionada)
+    const criterion = sortSelect.value;
+
+    // Tomar las tarjetas en su orden ORIGINAL.
+    // 'eventCards' es una NodeList estatica: guarda el orden del HTML aunque
+    // despues reorganicemos el DOM. Asi "Sin ordenar" siempre vuelve al original.
+    let cards = Array.from(eventCards);
+
+    // Aplicar el algoritmo segun el criterio elegido
+    if (criterion === "date") {
+        cards = mergeSort(cards, compareByDate); // Ordenar por fecha con mergeSort
+    } else if (criterion === "title") {
+        cards = mergeSort(cards, compareByTitle); // Ordenar por titulo con mergeSort
+    } else if (criterion === "category") {
+        cards = quickSort(cards, compareByCategory); // Ordenar por categoria con quickSort
+    }
+    // Si criterion === "none", cards queda en el orden original (sin sort)
+
+    // Volver a insertar las tarjetas en la grilla en el nuevo orden.
+    // appendChild mueve la tarjeta existente al final (no la duplica).
+    for (const card of cards) {
+        eventGrid.appendChild(card);
+    }
+}
+
+// --- LISTENER DEL SELECTOR ---
+// Cuando el usuario cambia el criterio, aplicar el orden
+if (sortSelect) {
+    sortSelect.addEventListener("change", applySort); // Evento 'change' del <select>
+}

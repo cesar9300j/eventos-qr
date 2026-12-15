@@ -9,72 +9,170 @@
 </head>
 <body>
     
-    <!-- Encabezado -->
+        <!-- ============================================ -->
+    <!-- ENCABEZADO (header)                          -->
+    <!-- Aparece arriba del todo en TODAS las páginas -->
+    <!-- Contiene: logo + menú de navegación + botón -->
+    <!-- ============================================ -->
     <header class="header">
-    <div class="container header-content">
+        <!-- 'container' centra el contenido horizontalmente con el mismo ancho -->
+        <!-- 'header-content' organiza los 3 hijos (logo, nav, botón) en fila con flexbox -->
+        <div class="container header-content">
 
-        <a href="./index.html" class="logo">
-            Nexo<span>LIVE</span>
-        </a>
+            <!-- Logo de la marca: 'Nexo' en blanco y 'LIVE' en otro color -->
+            <!-- El link lleva al inicio de la página -->
+            <a href="./index.html" class="logo">
+                Nexo<span>LIVE</span>
+            </a>
 
-        <nav class="navigation" aria-label="Navegación principal">
-            <a href="./index.html">Inicio</a>
-            <a href="./eventos.html">Explorar eventos</a>
-        </nav>
+            <!-- Menú de navegación principal -->
+            <!-- 'aria-label' es para lectores de pantalla (accesibilidad) -->
+            <nav class="navigation" aria-label="Navegación principal">
+                <!-- Enlace 1: página de inicio -->
+                <a href="./index.html">Inicio</a>
+                <!-- Enlace 2: página de exploración de eventos -->
+                <a href="./eventos.html">Explorar eventos</a>
+            </nav>
 
-        <a href="./eventos.html" class="header-button">
-            Descubrir
-        </a>
+            <!-- Botón de llamada a la acción (CTA) -->
+            <!-- Lleva a la misma página de exploración de eventos -->
+            <a href="./eventos.html" class="header-button">
+                Descubrir
+            </a>
 
-    </div>
-</header>
+        </div>
+    </header>
 
     <!-- Contenido Principal -->
     <main>
-                <section class="hero">
+        <!-- ============================================ -->
+        <!-- HERO (sección principal de bienvenida)       -->
+        <!-- Es la primera sección visible de la página   -->
+        <!-- Contiene: título grande + subtítulo + buscador -->
+        <!-- ============================================ -->
+        <section class="hero">
             <div class="container">
+                <!-- Título principal (h1): solo debe haber UNO por página -->
                 <h1>Descubre experiencias increíbles</h1>
+                <!-- Subtítulo: describe brevemente el propósito de la sección -->
                 <p>Descubre algunas experiencias que podrían interesarte.</p>
-                
-                <!-- Formulario de búsqueda -->
+
+                <!-- ================================== -->
+                <!-- FORMULARIO DE BÚSQUEDA (Sprint 1)  -->
+                <!-- Envía el texto al hacer Enter o clic en "Buscar" -->
+                <!-- main.js escucha este form para filtrar las tarjetas -->
+                <!-- ================================== -->
                 <form id="search-form" class="search-form">
+                    <!-- 'id="event-search"' es clave: main.js lo usa para leer lo que escribió el usuario -->
+                    <!-- 'type="text"' es un campo de una sola línea -->
+                    <!-- 'placeholder' es el texto de ayuda que desaparece al escribir -->
+                    <!-- 'aria-label' describe el campo para lectores de pantalla -->
                     <input type="text" id="event-search" placeholder="Buscar eventos..." aria-label="Buscar eventos">
+                    <!-- Botón para enviar el formulario (ejecuta el submit) -->
                     <button type="submit">Buscar</button>
                 </form>
             </div>
         </section>
 
-        <!-- Botones de categorías (Nuevo) -->
+        <!-- ============================================ -->
+        <!-- CATEGORÍAS (botones de filtro por tipo)      -->
+        <!-- Cada botón filtra las tarjetas de eventos    -->
+        <!-- 'data-category' guarda el valor real usado   -->
+        <!-- en el filtro de main.js (filterEvents)       -->
+        <!-- ============================================ -->
         <section class="categories">
             <div class="container">
+                <!-- 'category-list' organiza los botones en fila con flexbox -->
                 <div class="category-list">
+                    <!-- Botón "Todas": tiene la clase 'active' al inicio (seleccionado por defecto) -->
+                    <!-- data-category="Todas" → main.js mostrará TODAS las tarjetas -->
                     <button class="category-item active" data-category="Todas">Todas</button>
+
+                    <!-- Botón "Música": data-category="Concierto" (el valor real es "Concierto", no "Música") -->
+                    <!-- El texto visible dice "Música", pero el filtro busca "Concierto" -->
                     <button class="category-item" data-category="Concierto">Música</button>
+
+                    <!-- Botón "Tecnología": coincide texto visible y valor real -->
                     <button class="category-item" data-category="Tecnología">Tecnología</button>
+
+                    <!-- Botón "Arte y Cultura": valor con espacio (se guarda tal cual en data-category) -->
                     <button class="category-item" data-category="Arte y Cultura">Arte y Cultura</button>
+
+                    <!-- Botón "Deportes": un solo valor, sin ambigüedad -->
                     <button class="category-item" data-category="Deportes">Deportes</button>
+
+                    <!-- Botón "Gastronomía": ojo con la tilde en el data-category (debe coincidir con las tarjetas) -->
                     <button class="category-item" data-category="Gastronomía">Gastronomía</button>
                 </div>
             </div>
         </section>
 
+            <!-- Ordenamiento (H4.1.b): selector para que el usuario elija entre 3 criterios -->
+        <!-- Se coloca antes de la lista de eventos para que el usuario lo vea primero -->
+        <section class="container sort-section">
+            <div class="section-heading">
+                <!-- Título y ayuda de la sección de ordenamiento -->
+                <h2>Ordenar eventos</h2>
+                <p>Elige el criterio para ordenar la lista.</p>
+            </div>
+            <div class="sort-control">
+                <!-- Etiqueta asociada al selector mediante el atributo 'for' -->
+                <label for="sort-select">Ordenar por:</label>
+                <!-- Selector desplegable: cada <option> representa un criterio de orden -->
+                <select id="sort-select">
+                    <!-- Opción inicial: no aplica ningún orden (deja el orden original) -->
+                    <option value="none">Sin ordenar</option>
+                    <!-- Criterio 1: ordenar por fecha (data-date de cada tarjeta) -->
+                    <option value="date">Fecha (más próxima primero)</option>
+                    <!-- Criterio 2: ordenar por título del evento (A-Z) -->
+                    <option value="title">Título (A-Z)</option>
+                    <!-- Criterio 3: ordenar por categoría del evento (A-Z) -->
+                    <option value="category">Categoría (A-Z)</option>
+                </select>
+            </div>
+        </section>
+        
+        <!-- ============================================ -->
+        <!-- LISTA DE EVENTOS (tarjetas)                  -->
+        <!-- Cada <article class="event-card"> es UN     -->
+        <!-- evento visible. El contenedor 'event-grid'   -->
+        <!-- los organiza en una grilla (CSS grid).      -->
+        <!-- main.js lee estas tarjetas para filtrar y    -->
+        <!-- ordenar según lo que elija el usuario.       -->
+        <!-- ============================================ -->
         <section class="events-section">
             <div class="container">
+                <!-- 'event-grid' es la grilla que contiene todas las tarjetas -->
                 <div class="event-grid">
 
-                    <article class="event-card">
+                    <!-- ============================================ -->
+                    <!-- TARJETA 1: Concierto                         -->
+                    <!-- data-date="2026-12-15" → usada al ordenar    -->
+                    <!-- por fecha (H4.1.b)                           -->
+                    <!-- ============================================ -->
+                    <article class="event-card" data-date="2026-12-15"> <!-- Guarda la fecha (15 de diciembre 2026) para ordenar por fecha -->
+                        <!-- Imagen decorativa + etiqueta de categoría visible -->
                         <div class="event-image event-image-music">
+                            <!-- Texto que aparece encima de la imagen -->
                             <span>CONCIERTO</span>
                         </div>
+                        <!-- Bloque de información textual del evento -->
                         <div class="event-info">
+                            <!-- Fecha en formato legible -->
                             <p class="event-date">15 DE DICIEMBRE DE 2026</p>
+                            <!-- Título del evento (h2: un nivel debajo del h1 del hero) -->
                             <h2>Noche de Música en Vivo</h2>
+                            <!-- Ubicación del evento -->
                             <p class="event-location">Caracas, Venezuela</p>
+                            <!-- Precio mínimo desde el cual arrancan las entradas -->
                             <p class="event-price">Desde $15</p>
                         </div>
                     </article>
 
-                    <article class="event-card">
+                    <!-- ============================================ -->
+                    <!-- TARJETA 2: Tecnología                        -->
+                    <!-- ============================================ -->
+                    <article class="event-card" data-date="2026-12-20"> <!-- Guarda la fecha (20 de diciembre 2026) para ordenar por fecha -->
                         <div class="event-image event-image-tech">
                             <span>TECNOLOGÍA</span>
                         </div>
@@ -86,7 +184,10 @@
                         </div>
                     </article>
 
-                    <article class="event-card">
+                    <!-- ============================================ -->
+                    <!-- TARJETA 3: Arte y Cultura                    -->
+                    <!-- ============================================ -->
+                    <article class="event-card" data-date="2027-01-10"> <!-- Guarda la fecha (10 de enero 2027) para ordenar por fecha -->
                         <div class="event-image event-image-art">
                             <span>ARTE Y CULTURA</span>
                         </div>
@@ -103,15 +204,30 @@
         </section>
     </main>
 
-    <!-- Pie de página -->
+    <!-- ============================================ -->
+    <!-- PIE DE PÁGINA (footer)                       -->
+    <!-- Aparece abajo del todo en TODAS las páginas  -->
+    <!-- Contiene: logo + frase + copyright           -->
+    <!-- ============================================ -->
     <footer class="footer">
         <div class="container">
+            <!-- Logo de la marca (repetido del header para consistencia visual) -->
+            <!-- href="#" → no navega a ningún lado, solo es decorativo -->
             <a href="#" class="logo">Nexo<span>LIVE</span></a>
+            <!-- Frase-slogan de la marca -->
             <p>Descubre experiencias. Conecta con momentos.</p>
+            <!-- Copyright con año fijo (2026) -->
             <p>© 2026 NexoLIVE. Proyecto académico.</p>
         </div>
     </footer>
 
+    <!-- ============================================ -->
+    <!-- CARGA DEL SCRIPT PRINCIPAL                   -->
+    <!-- 'src="./main.js"' → archivo JS que da vida   -->
+    <!-- a la página (filtros, ordenamiento, Ctrl+Z)  -->
+    <!-- Se carga al final del body para que el HTML  -->
+    <!-- ya esté dibujado cuando el script lo busque  -->
+    <!-- ============================================ -->
     <script src="./main.js"></script>
 </body>
 </html>
