@@ -4,20 +4,24 @@
 // Reto: que `dequeue` sea O(1). Pista: un arreglo con `shift()` NO es O(1).
 // Si tu producto necesita prioridad, implementa un montículo (heap) binario.
 
-// Creamos un tipo para el Nodo de la Cola. Solo necesita el valor y el siguiente.
+// 'type' define un tipo propio en TypeScript (no crea una clase, solo describe la forma de un objeto).
+// QueueNode<T> representa un nodo de la cola.
 type QueueNode<T> = {
-  value: T;
-  next: QueueNode<T> | null;
+  value: T;                    // El dato que guarda el nodo (puede ser cualquier tipo T).
+  next: QueueNode<T> | null;   // Puntero al siguiente nodo; puede ser otro nodo o null (si es el último).
 };
 
+// 'export' permite que otros archivos importen esta clase.
+// La <T> hace que Queue sea genérica: puede guardar textos, números, objetos, etc.
 export class Queue<T> {
-  // Propiedades privadas para manejar la cola
-  private head: QueueNode<T> | null = null; // El primero de la fila (el que sale)
-  private tail: QueueNode<T> | null = null; // El último de la fila (el que entra)
-  private length = 0; // El contador de cuántos hay en la fila
+  // Propiedades privadas para manejar la cola.
+  // 'private' significa que solo esta clase puede usarlas desde dentro (no se accede desde fuera).
+  private head: QueueNode<T> | null = null; // El primero de la fila (el que sale). Empieza en null (cola vacía).
+  private tail: QueueNode<T> | null = null; // El último de la fila (el que entra). Empieza en null (cola vacía).
+  private length = 0;                        // El contador de cuántos elementos hay en la fila. Empieza en 0.
 
-  // (Aquí iremos poniendo los métodos uno por uno)
   // Método para meter un elemento al final de la cola.
+  // Recibe 'value' de tipo T y no devuelve nada (: void).
   enqueue(value: T): void {
     // 1. Creamos el nuevo nodo. Su 'next' es null porque será el último.
     const newNode: QueueNode<T> = { value, next: null };
@@ -33,12 +37,14 @@ export class Queue<T> {
       // 4. Y el nuevo nodo pasa a ser el último de la fila.
       this.tail = newNode;
     }
-    
+
     // 5. Aumentamos el contador de elementos en la cola.
     this.length++;
   }
-  
+
   // Método para sacar al primer elemento de la cola.
+  // Devuelve el valor (T) o undefined si la cola está vacía.
+  // Es O(1): solo movemos un puntero (head = head.next), no recorremos toda la cola.
   dequeue(): T | undefined {
     // 1. Si la cabeza es null, la cola está vacía, no hay nada que sacar.
     if (this.head === null) {
@@ -47,8 +53,9 @@ export class Queue<T> {
 
     // 2. Guardamos el valor de la cabeza (el que se va a ir).
     const value = this.head.value;
-    
+
     // 3. Movemos la cabeza al siguiente nodo de la fila.
+    // En este paso está la clave de O(1): no hay ningún bucle.
     this.head = this.head.next;
 
     // 4. Si después de avanzar la cabeza quedó en null, es porque la cola se vació.
@@ -58,20 +65,21 @@ export class Queue<T> {
 
     // 5. Restamos 1 al contador.
     this.length--;
-    
+
     // 6. Devolvemos el valor que sacamos.
     return value;
   }
-    // Método para mirar el primer elemento de la cola sin sacarlo.
+
+  // Método para mirar el primer elemento de la cola sin sacarlo.
   peek(): T | undefined {
-    // Usamos el signo '?' para decir: si head no es null, dame su valor.
-    // Si la cola está vacía, devolverá undefined automáticamente.
+    // Usamos el signo '?' (optional chaining):
+    // si head no es null, devuelve su value; si es null, devuelve undefined sin lanzar error.
     return this.head?.value;
   }
 
-  // Getter para saber cuántos elementos hay en la cola.
+  // Getter: permite leer 'queue.size' como si fuera una propiedad.
+  // Devuelve el número de elementos actuales en la cola.
   get size(): number {
     return this.length;
   }
-} // <-- ¡Esta llave es importantísima! Cierra la clase Queue.
-
+}

@@ -1,28 +1,35 @@
-
 // ========================================
 // NEXOLIVE - BÚSQUEDA Y FILTROS
 // Funciona en Inicio y Listado de eventos
 // ========================================
 
 // Obtener los elementos de la página
-const searchForm = document.querySelector("#search-form");
-const searchInput = document.querySelector("#event-search");
-const categoryButtons = document.querySelectorAll(".category-item");
-const eventCards = document.querySelectorAll(".event-card");
-const eventGrid = document.querySelector(".event-grid");
+// 'document.querySelector' busca el primer elemento HTML que coincida con el selector CSS indicado.
+// Si no lo encuentra, devuelve null.
+const searchForm = document.querySelector("#search-form"); // Formulario de búsqueda (puede ser null si no existe en esta página).
+const searchInput = document.querySelector("#event-search"); // Campo de texto donde el usuario escribe.
+const categoryButtons = document.querySelectorAll(".category-item"); // Lista de todos los botones de categoría (NodeList).
+const eventCards = document.querySelectorAll(".event-card"); // Lista de todas las tarjetas de eventos visibles en la página.
+const eventGrid = document.querySelector(".event-grid"); // Contenedor donde se muestran las tarjetas de eventos.
 
 // Categoría seleccionada inicialmente
-let selectedCategory = "Todas";
+let selectedCategory = "Todas"; // Variable que guarda el filtro de categoría activo. Empieza mostrando todas.
 
 // Crear mensaje para cuando no haya resultados
-let noResultsMessage = null;
+let noResultsMessage = null; // Variable que luego guardará el párrafo de "sin resultados".
 
+// 'if (eventGrid)' comprueba que el contenedor exista en esta página antes de crear el mensaje.
 if (eventGrid) {
+    // 'document.createElement("p")' crea un nuevo elemento HTML <p> en memoria.
     noResultsMessage = document.createElement("p");
+    // Le agregamos la clase CSS 'no-results' para darle estilo.
     noResultsMessage.classList.add("no-results");
+    // 'textContent' define el texto que mostrará el párrafo.
     noResultsMessage.textContent = "No se encontraron eventos. Intenta con otra búsqueda.";
+    // 'style.display = "none"' lo oculta inicialmente (solo se mostrará si no hay coincidencias).
     noResultsMessage.style.display = "none";
 
+    // 'appendChild' inserta el párrafo dentro del contenedor de eventos.
     eventGrid.appendChild(noResultsMessage);
 }
 
@@ -30,26 +37,37 @@ if (eventGrid) {
 // FUNCIÓN PARA FILTRAR LOS EVENTOS
 // ========================================
 
+// Esta función recorre todas las tarjetas y decide cuáles mostrar según la búsqueda y la categoría.
 function filterEvents() {
+    // Si no existe el campo de búsqueda en esta página, salimos de la función sin hacer nada.
     if (!searchInput) return;
 
+    // Leemos lo que escribió el usuario, le quitamos espacios al inicio/final y lo pasamos a minúsculas.
     const searchText = searchInput.value.trim().toLowerCase();
 
+    // Contador para saber cuántas tarjetas quedaron visibles.
     let visibleEvents = 0;
 
+    // 'forEach' recorre cada tarjeta de evento una por una.
     eventCards.forEach((card) => {
+        // Tomamos todo el texto de la tarjeta (título, descripción, etc.) y lo pasamos a minúsculas.
         const eventText = card.textContent.toLowerCase();
 
+        // 'includes' devuelve true si el texto de la tarjeta contiene lo que escribió el usuario.
         const matchesSearch = eventText.includes(searchText);
 
+        // Coincide con la categoría si se eligió "Todas" o si el texto incluye la categoría seleccionada.
         const matchesCategory =
             selectedCategory === "Todas" ||
             eventText.includes(selectedCategory.toLowerCase());
 
+        // La tarjeta se muestra solo si cumple ambas condiciones (búsqueda Y categoría).
         const shouldShow = matchesSearch && matchesCategory;
 
+        // Si debe mostrarse, dejamos su display normal (""); si no, la ocultamos con "none".
         card.style.display = shouldShow ? "" : "none";
 
+        // Si la tarjeta quedó visible, aumentamos el contador.
         if (shouldShow) {
             visibleEvents++;
         }
@@ -57,6 +75,7 @@ function filterEvents() {
 
     // Mostrar mensaje si no hay coincidencias
     if (noResultsMessage) {
+        // Si no hay eventos visibles, mostramos el mensaje ("block"); si hay, lo ocultamos ("none").
         noResultsMessage.style.display =
             visibleEvents === 0 ? "block" : "none";
     }
@@ -67,14 +86,18 @@ function filterEvents() {
 // ========================================
 
 if (searchForm) {
+    // Escuchamos el evento 'submit' (cuando se envía el formulario, ej. al presionar Enter).
     searchForm.addEventListener("submit", (event) => {
+        // 'preventDefault' evita que la página se recargue al enviar el formulario.
         event.preventDefault();
+        // Ejecutamos el filtrado con el texto actual.
         filterEvents();
     });
 }
 
 // Buscar automáticamente mientras se escribe
 if (searchInput) {
+    // Escuchamos el evento 'input' (cada vez que el usuario escribe o borra una letra).
     searchInput.addEventListener("input", filterEvents);
 }
 
@@ -82,18 +105,24 @@ if (searchInput) {
 // EVENTOS DE LOS BOTONES DE CATEGORÍA
 // ========================================
 
+// Recorremos cada botón de categoría.
 categoryButtons.forEach((button) => {
+    // Cuando el usuario hace clic en un botón de categoría...
     button.addEventListener("click", () => {
+        // Guardamos la categoría del botón usando su atributo data-category.
         selectedCategory = button.dataset.category;
 
         // Actualizar la categoría visualmente seleccionada
+        // Primero quitamos la clase 'active' de todos los botones...
         categoryButtons.forEach((categoryButton) => {
             categoryButton.classList.remove("active");
         });
 
+        // ...y luego se la agregamos solo al botón que se hizo clic.
         button.classList.add("active");
 
         // Aplicar los filtros
+        // Volvemos a filtrar para mostrar solo los eventos de la nueva categoría.
         filterEvents();
     });
 });
