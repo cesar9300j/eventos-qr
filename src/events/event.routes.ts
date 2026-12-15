@@ -2,19 +2,22 @@
 // event.routes.ts — Rutas HTTP del módulo de eventos
 // ========================================
 // Define los endpoints REST para eventos:
-//   GET    /                  → listar eventos
+//   GET    /                   → listar eventos
 //   GET    /report/by-category → reporte agrupado (H10.4)
-//   GET    /:id               → obtener un evento por id
-//   POST   /                  → crear un evento
-//   PUT    /:id               → actualizar un evento
-//   DELETE /:id               → eliminar un evento
+//   GET    /:id                → obtener un evento por id
+//   POST   /with-categories    → crear evento + categorías en transacción (H10.6)
+//   POST   /                   → crear un evento
+//   PUT    /:id                → actualizar un evento
+//   DELETE /:id                → eliminar un evento
 
 // Router: mini-aplicación de Express para agrupar rutas de un módulo.
 import { Router } from 'express';
 // z: librería de validación de datos.
 import { z } from 'zod';
-// Schema de validación para el cuerpo de un evento (title, event_date, etc.).
-import { eventInputSchema } from './event.model.ts';
+// Schemas de validación para el cuerpo de las requests:
+//   - eventInputSchema: un evento normal (POST/PUT).
+//   - eventWithCategoriesInputSchema: evento + categorías (POST /with-categories, H10.6).
+import { eventInputSchema, eventWithCategoriesInputSchema } from './event.model.ts';
 // Tipo del repositorio de eventos (para inyectarlo en el router).
 import type { EventRepository } from './event.repository.ts';
 
@@ -48,6 +51,32 @@ export function createEventRouter(events: EventRepository): Router {
       return;
     }
     res.json(event);
+  });
+
+  // --- POST /api/events/with-categories --- (H10.6)
+  // Crea un evento + sus categorías en UNA transacción (ver createWithCategories).
+  // Si cualquier INSERT falla (ej: categoría inexistente → FK violation), el repo
+  // hace ROLLBACK → no queda nada guardado → respondemos 400 con mensaje claro.
+  //
+  // IMPORTANTE: va ANTES del POST '/' (rutas específicas primero, por costumbre).
+  // En este caso no hay conflicto real con '/', pero mantener el hábito es bueno.
+  router.post('/with-categories', async (req, res) => {
+    // 1. Validamos el body con Zod (evento + array de category_ids).
+    //    Si falla, Zod tira ZodError → lo maneja el handler global → 400.
+    //    (Esta línea va FUERA del try para no confundir errores de validación
+    //     con errores de base de datos.)
+    const input = eventWithCategoriesInputSchema.parse(req.body);
+
+    try {
+      // 2. Llamamos al repo (que hace la transacción BEGIN/COMMIT/ROLLBACK).
+      const event = await events.createWithCategories(input);
+      // 3. Si llegó acá, todo salió bien (COMMIT) → 201 con el evento creado.
+      res.status(201).json(event);
+    } catch {
+      // 4. Algo falló en la transacción (el repo ya hizo ROLLBACK) → 400.
+      //    Mensaje genérico: el detalle del error queda en el log de Express.
+      res.status(400).json({ error: 'No se pudo crear el evento con sus categorías' });
+    }
   });
 
   // --- POST /api/events ---

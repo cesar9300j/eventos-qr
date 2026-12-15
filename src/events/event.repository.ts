@@ -2,13 +2,15 @@
 // event.repository.ts — Repositorio de eventos
 // ========================================
 // Acceso a la base de datos para el módulo de eventos.
-// Expone funciones CRUD (list, findById, create, update, remove)
-// y consultas agregadas (reportByCategory) usadas por H10.4.
+// Expone funciones CRUD (list, findById, create, update, remove),
+// consultas agregadas (reportByCategory, H10.4) y la operación
+// transaccional createWithCategories (H10.6).
 
 // Pool: pool de conexiones de PostgreSQL (permite reutilizar conexiones).
 import type { Pool } from '../shared/db.ts';
 // Event / EventInput: tipos del modelo de evento (validados por Zod en event.model.ts).
-import type { Event, EventInput } from './event.model.ts';
+// EventWithCategoriesInput: tipo del body de POST /with-categories (evento + categorías, H10.6).
+import type { Event, EventInput, EventWithCategoriesInput } from './event.model.ts';
 
 // Tipo de fila tal como viene de PostgreSQL (columnas de la tabla events).
 type EventRow = {
@@ -120,6 +122,58 @@ export function createEventRepository(pool: Pool) {
          ORDER BY tickets DESC`,
       );
       return rows;
+    },
+
+    // --- H10.6 · CREAR EVENTO CON CATEGORÍAS (TRANSACCIÓN) ---
+    // Crea un evento en `events` y lo asocia a sus categorías en `event_categories`,
+    // TODO dentro de una transacción. Si cualquier INSERT falla (por ejemplo, una
+    // categoría inexistente → violación de foreign key), se hace ROLLBACK y no
+    // queda nada guardado. Si todo va bien, se hace COMMIT y queda todo.
+    //
+    // ¿Por qué usamos client = pool.connect() en vez de pool.query()?
+    // Porque una transacción necesita que TODAS las consultas vayan por la MISMA
+    // conexión. pool.query() puede repartir cada consulta a una conexión distinta
+    // del pool, y entonces BEGIN/COMMIT/ROLLBACK no aplicarían a todas.
+    async createWithCategories(input: EventWithCategoriesInput): Promise<Event> {
+      // 1. Pedimos una conexión "dedicada" al pool. Queda reservada hasta release().
+      const client = await pool.connect();
+      try {
+        // 2. Arrancamos la transacción (borrador).
+        await client.query('BEGIN');
+
+        // 3. Insertamos el evento (igual que create(), pero con `client`, no `pool`).
+        const { rows } = await client.query<EventRow>(
+          `INSERT INTO events (title, description, event_date, location, capacity, status)
+           VALUES ($1, $2, $3, $4, $5, $6) RETURNING ${COLUMNS}`,
+          [input.title, input.description, input.event_date, input.location, input.capacity, input.status],
+        );
+        const eventRow = rows[0]!;  // la fila recién insertada (con su id generado)
+
+        // 4. Por cada categoría recibida, insertamos la relación en event_categories.
+        //    Si alguna categoría no existe → PostgreSQL lanza error (foreign key)
+        //    → saltamos al catch → ROLLBACK → el evento tampoco queda.
+        for (const categoryId of input.category_ids) {
+          await client.query(
+            `INSERT INTO event_categories (event_id, category_id) VALUES ($1, $2)`,
+            [eventRow.id, categoryId],
+          );
+        }
+
+        // 5. Todo salió bien: confirmamos la transacción (pasamos el borrador en limpio).
+        await client.query('COMMIT');
+
+        // 6. Devolvemos el evento creado (convertido a tipo Event).
+        return toEvent(eventRow);
+      } catch (err) {
+        // 7. Algo falló: deshacemos TODO lo hecho desde BEGIN (nada queda a medias).
+        await client.query('ROLLBACK');
+        // 8. Re-lanzamos el error para que la ruta/Express lo maneje (ej. 500).
+        throw err;
+      } finally {
+        // 9. Pase lo que pase, devolvemos la conexión al pool.
+        //    (Sin esto, el pool se quedaría sin conexiones disponibles.)
+        client.release();
+      }
     },
   };
 }
