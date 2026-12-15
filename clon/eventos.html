@@ -1,31 +1,57 @@
 
 <!DOCTYPE html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Explora y encuentra eventos en NexoLIVE.">
-    <title>Explorar eventos | NexoLIVE</title>
-    <meta name="description" content="Explora todos los eventos disponibles en NexoLIVE. Filtra por música, tecnología, arte, deportes y gastronomía para encontrar tu próxima experiencia.">
-    <link rel="stylesheet" href="./styles.css">
-    <script src="./main.js" defer></script>
-</head>
+    <head>
+    <!-- ============================================ -->
+    <!-- HEAD: metadatos y recursos de la página      -->
+    <!-- No se ve en pantalla, pero el navegador lo usa para saber el título, la descripción y los archivos externos (CSS y JS). -->
+    <!-- ============================================ -->
+        <!-- Codificación de caracteres: UTF-8 permite tildes y ñ -->
+        <meta charset="UTF-8">
+        <!-- Hace que la página se adapte al ancho de la pantalla (móvil/tablet) -->
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <!-- Descripción que usan los buscadores (Google) y vistas previas al compartir -->
+        <meta name="description" content="Explora y encuentra eventos en NexoLIVE.">
+        <!-- Título que aparece en la pestaña del navegador -->
+        <title>Explorar eventos | NexoLIVE</title>
+        <!-- (Nota: hay una SEGUNDA meta description más abajo, duplicada; el navegador usa la última) -->
+        <meta name="description" content="Explora todos los eventos disponibles en NexoLIVE. Filtra por música, tecnología, arte, deportes y gastronomía para encontrar tu próxima experiencia.">
+        <!-- Hoja de estilos externa (todos los colores, tamaños y estilos de la página) -->
+        <link rel="stylesheet" href="./styles.css">
+        <!-- Script principal: 'defer' indica al navegador que lo cargue SIN bloquear el HTML -->
+        <!-- (lo ejecuta cuando el HTML ya está parseado). Diferente a index.html, que lo carga al final del body -->
+        <script src="./main.js" defer></script>
+    </head>
 
 <body>
 
-    <!-- Encabezado -->
+    <!-- ============================================ -->
+    <!-- ENCABEZADO (header)                          -->
+    <!-- Aparece arriba del todo en TODAS las páginas -->
+    <!-- Contiene: logo + menú de navegación + botón -->
+    <!-- ============================================ -->
     <header class="header">
+        <!-- 'container' centra el contenido horizontalmente con el mismo ancho -->
+        <!-- 'header-content' organiza los 3 hijos (logo, nav, botón) en fila con flexbox -->
         <div class="container header-content">
 
+            <!-- Logo de la marca: 'Nexo' en blanco y 'LIVE' en otro color -->
+            <!-- El link lleva al inicio de la página -->
             <a href="./index.html" class="logo">
                 Nexo<span>LIVE</span>
             </a>
 
+            <!-- Menú de navegación principal -->
+            <!-- 'aria-label' es para lectores de pantalla (accesibilidad) -->
             <nav class="navigation" aria-label="Navegación principal">
+                <!-- Enlace 1: página de inicio -->
                 <a href="./index.html">Inicio</a>
+                <!-- Enlace 2: página actual (explorar eventos) -->
                 <a href="./eventos.html">Explorar eventos</a>
             </nav>
 
+            <!-- Botón de llamada a la acción (CTA) -->
+            <!-- Lleva a la página actual (exploración de eventos) -->
             <a href="./eventos.html" class="header-button">
                 Descubrir
             </a>
@@ -36,12 +62,21 @@
     <!-- Contenido principal -->
     <main>
 
+        <!-- ============================================ -->
+        <!-- HERO DE EVENTOS (portada de esta página)     -->
+        <!-- Distinto al hero de index.html:              -->
+        <!-- aquí hay un 'hero-label' arriba del h1       -->
+        <!-- ============================================ -->
         <section class="events-hero">
             <div class="container">
+                <!-- Etiqueta pequeña tipo "kicker" arriba del título -->
+                <!-- No es un h1 ni h2: es solo un <p> con clase 'hero-label' -->
                 <p class="hero-label">ENCUENTRA TU PRÓXIMA EXPERIENCIA</p>
 
+                <!-- Título principal (h1): único por página -->
                 <h1>Explora todos los eventos</h1>
 
+                <!-- Subtítulo: puede ocupar varias líneas, el HTML las une en un solo párrafo -->
                 <p>
                     Descubre conciertos, tecnología, arte y muchas
                     experiencias más.
@@ -49,9 +84,16 @@
             </div>
         </section>
 
-        <!-- Buscador -->
+        <!-- ============================================ -->
+        <!-- BUSCADOR (formulario de búsqueda de eventos) -->
+        <!-- Envía el texto a main.js (filterEvents)      -->
+        <!-- ============================================ -->
         <section class="container listing-search">
             <form id="search-form" class="search-form">
+                <!-- 'type="search"' = campo de búsqueda (el navegador muestra una X para limpiar) -->
+                <!-- 'id="event-search"' = puente con main.js (document.querySelector("#event-search")) -->
+                <!-- 'placeholder' = texto de ayuda que desaparece al escribir -->
+                <!-- 'aria-label' = descripción para lectores de pantalla -->
                 <input
                     type="search"
                     id="event-search"
@@ -59,70 +101,139 @@
                     aria-label="Buscar eventos"
                 >
 
+                <!-- Botón para enviar el formulario (dispara el evento 'submit' que main.js escucha) -->
                 <button type="submit">Buscar</button>
             </form>
         </section>
 
-        <!-- Categorías -->
+        <!-- ============================================ -->
+        <!-- CATEGORÍAS (botones de filtro por tipo)      -->
+        <!-- Cada botón filtra las tarjetas de eventos    -->
+        <!-- Diferencia con index.html: aquí hay un encabezado propio ('section-heading') con título y subtítulo, y el <section> lleva también la clase 'container'. -->
+        <!-- ============================================ -->
         <section class="categories container">
+            <!-- 'section-heading' agrupa título + subtítulo de esta sección -->
             <div class="section-heading">
+                <!-- Título de la sección de categorías -->
                 <h2>Filtrar por categoría</h2>
+                <!-- Subtítulo: instrucción corta para el usuario -->
                 <p>Selecciona el tipo de evento que deseas encontrar.</p>
             </div>
 
+            <!-- 'category-list' organiza los botones en fila con flexbox -->
             <div class="category-list">
+                <!-- Botón "Todas": tiene la clase 'active' al inicio (seleccionado por defecto) -->
+                <!-- 'type="button"' evita que el botón envíe un formulario si estuviera dentro de uno -->
+                <!-- data-category="Todas" → main.js mostrará TODAS las tarjetas -->
                 <button class="category-item active" type="button" data-category="Todas">
                     Todas
                 </button>
 
+                <!-- Botón "Música": data-category="Concierto" (el valor real es "Concierto", no "Música") -->
+                <!-- El texto visible dice "Música", pero el filtro busca "Concierto" -->
                 <button class="category-item" type="button" data-category="Concierto">
                     Música
                 </button>
 
+                <!-- Botón "Tecnología": coincide texto visible y valor real -->
                 <button class="category-item" type="button" data-category="Tecnología">
                     Tecnología
                 </button>
 
+                <!-- Botón "Arte y Cultura": valor con espacio (se guarda tal cual en data-category) -->
                 <button class="category-item" type="button" data-category="Arte y Cultura">
                     Arte y cultura
                 </button>
 
+                <!-- Botón "Deportes": un solo valor, sin ambigüedad -->
                 <button class="category-item" type="button" data-category="Deportes">
                     Deportes
                 </button>
 
+                <!-- Botón "Gastronomía": ojo con la tilde en el data-category (debe coincidir con las tarjetas) -->
                 <button class="category-item" type="button" data-category="Gastronomía">
                     Gastronomía
                 </button>
             </div>
         </section>
 
-        <!-- Resultados -->
-        <section class="events container">
+        <!-- ============================================ -->
+        <!-- ORDENAMIENTO (H4.1.b)                        -->
+        <!-- Selector para que el usuario elija entre 3 criterios: Fecha, Título o Categoría. main.js lo lee y ordena las tarjetas usando mergeSort / quickSort (H4.1.a) -->
+        <!-- ============================================ -->
+        <section class="container sort-section">
             <div class="section-heading">
+                <!-- Título de la sección de ordenamiento -->
+                <h2>Ordenar eventos</h2>
+                <!-- Subtítulo: instrucción para el usuario -->
+                <p>Elige el criterio para ordenar la lista.</p>
+            </div>
+            <div class="sort-control">
+                <!-- Etiqueta asociada al selector mediante 'for' + id -->
+                <label for="sort-select">Ordenar por:</label>
+                <!-- Selector desplegable: cada <option> es un criterio de orden -->
+                <!-- value="none" → estado inicial: sin ordenar -->
+                <!-- value="date" → ordenar por data-date (más próxima primero) -->
+                <!-- value="title" → ordenar por título del evento (A-Z) -->
+                <!-- value="category" → ordenar por categoría del evento (A-Z) -->
+                <select id="sort-select">
+                    <option value="none">Sin ordenar</option>
+                    <option value="date">Fecha (más próxima primero)</option>
+                    <option value="title">Título (A-Z)</option>
+                    <option value="category">Categoría (A-Z)</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- RESULTADOS (lista de tarjetas de eventos)    -->
+        <!-- Diferencia con index.html: la sección se llama 'events container' (no 'events-section'), tiene un 'section-heading' con título + subtítulo, -->
+        <!-- y la primera tarjeta es un enlace a detalle.html.  -->
+        <!-- ============================================ -->
+        <section class="events container">
+            <!-- 'section-heading' agrupa título + subtítulo de esta sección -->
+            <div class="section-heading">
+                <!-- Título de la sección de eventos -->
                 <h2>Eventos disponibles</h2>
+                <!-- Subtítulo: descripción breve para el usuario -->
                 <p>Explora las experiencias que tenemos para ti.</p>
             </div>
 
+            <!-- 'event-grid' es la grilla que contiene todas las tarjetas -->
             <div class="event-grid">
 
-      <article class="event-card">  
-       <a href="./detalle.html" class="event-link">
-        <div class="event-image event-image-music">
-            <span>CONCIERTO</span>
-        </div>
+                <!-- ============================================ -->
+                <!-- TARJETA 1: Concierto                         -->
+                <!-- Diferencia con index.html: toda la tarjeta está envuelta por un <a> que lleva a detalle.html (al hacer clic se abre el detalle del evento). -->
+                <!-- ============================================ -->
+                <article class="event-card" data-date="2026-12-15"> <!-- Guarda la fecha (15 de diciembre 2026) para ordenar por fecha -->
+                    <!-- Link al detalle del evento (envuelve TODO el contenido de la tarjeta) -->
+                    <a href="./detalle.html" class="event-link">
+                        <!-- Imagen decorativa + etiqueta de categoría visible -->
+                        <div class="event-image event-image-music">
+                            <!-- Texto que aparece encima de la imagen -->
+                            <span>CONCIERTO</span>
+                        </div>
 
-        <div class="event-info">
-            <p class="event-date">15 DE DICIEMBRE DE 2026</p>
-            <h3>Noche de Música en Vivo</h3>
-            <p class="event-location">Caracas, Venezuela</p>
-            <p class="event-price">Desde $15</p>
-        </div>
-    </a>
-</article>
-                
+                        <!-- Bloque de información textual del evento -->
+                        <div class="event-info">
+                            <!-- Fecha en formato legible -->
+                            <p class="event-date">15 DE DICIEMBRE DE 2026</p>
+                            <!-- Título del evento (h3: un nivel debajo del h2 de la sección) -->
+                            <h3>Noche de Música en Vivo</h3>
+                            <!-- Ubicación del evento -->
+                            <p class="event-location">Caracas, Venezuela</p>
+                            <!-- Precio mínimo desde el cual arrancan las entradas -->
+                            <p class="event-price">Desde $15</p>
+                        </div>
+                    </a>
+                </article>
 
-                <article class="event-card">
+                <!-- ============================================ -->
+                <!-- TARJETA 2: Tecnología                        -->
+                <!-- Diferencia con tarjeta 1: no tiene <a> de enlace, por lo que no es clickeable. -->
+                <!-- ============================================ -->
+                <article class="event-card" data-date="2026-12-20"> <!-- Guarda la fecha (20 de diciembre 2026) para ordenar por fecha -->
                     <div class="event-image event-image-tech">
                         <span>TECNOLOGÍA</span>
                     </div>
@@ -135,7 +246,11 @@
                     </div>
                 </article>
 
-                <article class="event-card">
+                <!-- ============================================ -->
+                <!-- TARJETA 3: Arte y Cultura                    -->
+                <!-- Igual que tarjeta 2: no tiene <a> de enlace. -->
+                <!-- ============================================ -->
+                <article class="event-card" data-date="2027-01-10"> <!-- Guarda la fecha (10 de enero 2027) para ordenar por fecha -->
                     <div class="event-image event-image-art">
                         <span>ARTE Y CULTURA</span>
                     </div>
@@ -153,14 +268,23 @@
 
     </main>
 
-    <!-- Pie de página -->
+    <!-- ============================================ -->
+    <!-- PIE DE PÁGINA (footer)                       -->
+    <!-- Aparece abajo del todo en TODAS las páginas  -->
+    <!-- Contiene: logo + frase + copyright           -->
+    <!-- Diferencia con index.html: aquí el logo SÍ es un enlace (a index.html), no un '#' decorativo. -->
+    <!-- ============================================ -->
     <footer class="footer">
         <div class="container">
+            <!-- Logo de la marca (repetido del header para consistencia visual) -->
+            <!-- Aquí SÍ navega al inicio (./index.html), a diferencia de index.html donde era '#' -->
             <a href="./index.html" class="logo">
                 Nexo<span>LIVE</span>
             </a>
 
+            <!-- Frase-slogan de la marca -->
             <p>Descubre experiencias. Conecta con momentos.</p>
+            <!-- Copyright con año fijo (2026) -->
             <p>© 2026 NexoLIVE. Proyecto académico.</p>
         </div>
     </footer>

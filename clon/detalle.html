@@ -1,47 +1,98 @@
 <!DOCTYPE html>
 <html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Noche de Música en Vivo | NexoLIVE</title>
-    <meta name="description" content="Consulta toda la información del evento: fecha, ubicación, descripción y precio de las entradas en NexoLIVE.">
-    <link rel="stylesheet" href="./styles.css">
-</head>
+    <!-- ============================================ -->
+    <!-- HEAD: metadatos y recursos de la página      -->
+    <!-- No se ve en pantalla, pero el navegador lo usa para saber el título, la descripción y los archivos externos (CSS). -->
+        <!-- ============================================ -->
+    <head>
+        <!-- Codificación de caracteres: UTF-8 permite tildes y ñ -->
+        <meta charset="UTF-8">
+        <!-- Hace la página responsiva en móvil/tablet -->
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <!-- Título que aparece en la pestaña del navegador -->
+        <!-- Formato: "Nombre del evento | NexoLIVE" -->
+        <title>Noche de Música en Vivo | NexoLIVE</title>
+        <!-- Descripción que usan buscadores y vistas previas -->
+        <meta name="description" content="Consulta toda la información del evento: fecha, ubicación, descripción y precio de las entradas en NexoLIVE.">
+        <!-- Hoja de estilos común de la marca -->
+        <link rel="stylesheet" href="./styles.css">
+    </head>
 
 <body>
 
+    <!-- ============================================ -->
+    <!-- ENCABEZADO (header)                          -->
+    <!-- Aparece arriba del todo en TODAS las páginas -->
+    <!-- Diferencia con index/eventos.html: aquí el logo NO tiene <span> (es solo "NexoLIVE"), el nav tiene 3 links y NO hay botón CTA aparte (el link "Descubrir" está dentro nav) -->
+    <!-- ============================================ -->
     <header class="header">
+        <!-- 'container' centra el contenido; 'header-content' organiza hijos en fila -->
         <div class="container header-content">
+            <!-- Logo de la marca. Aquí es texto plano, sin <span> que resalte "LIVE" -->
+            <!-- El link lleva al inicio de la página -->
             <a href="./index.html" class="logo">NexoLIVE</a>
 
+            <!-- Menú de navegación principal -->
+            <!-- Aquí tiene 3 links (a diferencia de index/eventos que tienen 2 + botón aparte) -->
             <nav class="navigation">
+                <!-- Enlace 1: página de inicio -->
                 <a href="./index.html">Inicio</a>
+                <!-- Enlace 2: página de listado de eventos -->
                 <a href="./eventos.html">Explorar eventos</a>
+                <!-- Enlace 3: "Descubrir" va al mismo destino que "Explorar eventos" -->
+                <!-- (es un link redundante heredado de la plantilla original) -->
                 <a href="./eventos.html">Descubrir</a>
             </nav>
         </div>
     </header>
 
+    <!-- ============================================ -->
+    <!-- CONTENIDO PRINCIPAL (main)                   -->
+    <!-- 'container' centra y limita el ancho         -->
+    <!-- Contiene: breadcrumb + ficha del evento     -->
+    <!-- ============================================ -->
     <main class="container">
 
+        <!-- ============================================ -->
+        <!-- BREADCRUMB (migas de pan)                    -->
+        <!-- Muestra la ruta: Inicio / Eventos / Actual   -->
+        <!-- Cada link navega a su sección; el último     -->
+        <!-- texto es la página actual (no es link)       -->
+        <!-- ============================================ -->
         <p class="detail-breadcrumb">
+            <!-- Link a la página de inicio -->
             <a href="./index.html">Inicio</a> /
+            <!-- Link al listado de eventos -->
             <a href="./eventos.html">Eventos</a> /
+            <!-- Texto plano: nombre del evento actual -->
             Noche de Música en Vivo
         </p>
 
+        <!-- ============================================ -->
+        <!-- FICHA DEL EVENTO (detail-hero)               -->
+        <!-- Tarjeta grande en 2 columnas (CSS grid):     -->
+        <!-- izquierda = imagen, derecha = info           -->
+        <!-- ============================================ -->
         <section class="detail-hero">
+            <!-- Columna izquierda: imagen decorativa -->
+            <!-- Reutiliza la clase 'event-image-music' de styles.css (mismo gradiente que la tarjeta de concierto) -->
             <div class="detail-image event-image-music">
+                <!-- Etiqueta de categoría sobre la imagen -->
                 <span>CONCIERTO</span>
             </div>
 
+            <!-- Columna derecha: contenido textual del evento -->
             <div class="detail-content">
+                <!-- Fecha del evento (clase .event-date reutilizada de las tarjetas) -->
                 <p class="event-date">15 DE DICIEMBRE DE 2026</p>
 
+                <!-- Título principal de la página (h1: único por página) -->
                 <h1>Noche de Música en Vivo</h1>
 
+                <!-- Ubicación del evento -->
                 <p class="detail-location">Caracas, Venezuela</p>
 
+                <!-- Descripción larga del evento -->
                 <p class="detail-description">
                     Disfruta de una noche dedicada a la música en vivo,
                     con presentaciones musicales y un ambiente pensado
@@ -49,29 +100,48 @@
                     artísticas.
                 </p>
 
+                <!-- Bloque de precio: label arriba, valor grande abajo -->
                 <div class="detail-price">
+                    <!-- Texto chico "Entrada desde" -->
                     <span>Entrada desde</span>
+                    <!-- Precio en grande -->
                     <strong>$15</strong>
                 </div>
 
+                <!-- Botón "Información de entradas" -->
+                <!-- type="button" evita que se comporte como submit (no hay form aquí, pero es buena práctica) -->
+                <!-- OJO: este botón todavía no tiene ningún addEventListener; al hacer clic no pasa nada -->
+                <!-- Es un placeholder para una futura integración (compra/detalle de tickets) -->
                 <button class="button" type="button">
                     Información de entradas
                 </button>
             </div>
         </section>
 
+        <!-- ============================================ -->
+        <!-- ENLACE "VOLVER A EXPLORAR EVENTOS"            -->
+        <!-- Estilo: clase .back-link (ver styles.css)     -->
+        <!-- Lleva al listado de eventos (./eventos.html) -->
+        <!-- ============================================ -->
         <a href="./eventos.html" class="back-link">
             ← Volver a explorar eventos
         </a>
 
+    <!-- Cierre de <main> (contenido principal) -->
     </main>
 
+    <!-- ============================================ -->
+    <!-- PIE DE PÁGINA (footer)                       -->
+    <!-- Versión simplificada: solo copyright         -->
+    <!-- (a diferencia de index/eventos, que tienen   -->
+    <!--  logo + slogan + copyright)                  -->
+    <!-- ============================================ -->
     <footer class="footer">
         <div class="container">
+            <!-- Línea de copyright con año fijo (2026) -->
             <p>© 2026 NexoLIVE. Todos los derechos reservados.</p>
         </div>
     </footer>
 
 </body>
 </html>
-

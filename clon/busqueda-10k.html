@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Búsqueda 10.000 eventos | NexoLIVE</title>
+    <!-- Hoja de estilos común de la marca (colores, tipografía, container) -->
+    <link rel="stylesheet" href="./styles.css">
+    <!-- Estilos específicos de esta página demo (H4.2.b + H4.2.c) -->
+    <style>
+        /* Input de búsqueda: mismo look que el selector de orden de la UI principal */
+        .demo-input {
+            padding: 10px 16px;            /* Relleno interno */
+            border: 1px solid #d0d0d8;     /* Borde gris fino */
+            border-radius: 999px;          /* Forma de pastilla */
+            font-size: 14px;               /* Tamaño de letra */
+            font-family: inherit;          /* Hereda la fuente del body */
+            width: 100%;                   /* Ocupa todo el ancho disponible */
+            max-width: 480px;              /* Hasta 480px como máximo */
+            outline: none;                 /* Sin contorno azul al enfocar */
+        }
+        /* Contador de resultados y tiempo (debajo del input) */
+        .demo-stats {
+            font-weight: 600;              /* Negrita */
+            color: #1E1B4B;                /* Azul marino de la marca */
+            margin: 20px 0;                /* Espacio arriba y abajo */
+        }
+        /* Lista de resultados: sin viñetas ni padding por defecto */
+        .demo-results {
+            list-style: none;              /* Sin viñetas */
+            padding: 0;                    /* Sin padding */
+            margin: 0;                     /* Sin margen */
+        }
+        /* Cada fila de la lista */
+        .demo-results li {
+            padding: 8px 12px;             /* Relleno interno */
+            border-bottom: 1px solid #E2E8F0; /* Línea gris fina que separa resultados */
+            color: #0F172A;                /* Color de texto principal */
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Enlace para volver al inicio (usa la clase .back-link que ya está en styles.css) -->
+    <div class="container">
+        <a href="./index.html" class="back-link">← Volver al inicio</a>
+    </div>
+
+    <!-- Contenido principal -->
+    <main class="container" style="padding: 0 0 60px;">
+
+        <!-- Título y descripción de la página demo -->
+        <div class="section-heading">
+            <h2>Búsqueda de 10.000 eventos (H4.2)</h2>
+            <p>Filtra 10.000 eventos en memoria. Menos de 100 ms con 10.000 registros.</p>
+        </div>
+
+        <!-- Input de búsqueda: busqueda-10k.js lo escucha con el evento 'input' -->
+        <!-- .sort-control (ya definido en styles.css) pone label + input en fila -->
+        <div class="sort-control" style="margin-bottom: 10px;">
+            <label for="demo-search">Buscar:</label>
+            <input type="search" id="demo-search" class="demo-input" placeholder="Escribe para filtrar..." aria-label="Buscar entre 10.000 eventos">
+        </div>
+
+        <!-- Stats: se actualiza desde JS con cantidad de resultados y tiempo en ms -->
+        <p id="demo-stats" class="demo-stats">Cargando 10.000 eventos...</p>
+
+        <!-- Lista de resultados (se llena desde JS; solo se muestran los primeros ~50) -->
+        <ul id="demo-results" class="demo-results"></ul>
+
+    </main>
+
+    <!-- Script del demo (se creará en el próximo paso) -->
+    <!-- 'defer' indica que se ejecuta después de que el HTML esté parseado -->
+    <script src="./busqueda-10k.js" defer></script>
+</body>
+</html>

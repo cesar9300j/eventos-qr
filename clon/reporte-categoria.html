@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+    <!-- ============================================ -->
+    <!-- HEAD: título, estilos y script de la página  -->
+    <!-- ============================================ -->
+    <head>
+        <!-- Codificación UTF-8 (permite tildes y ñ) -->
+        <meta charset="UTF-8">
+        <!-- Hace la página responsiva en móvil/tablet -->
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <!-- Título que aparece en la pestaña del navegador -->
+        <title>Reporte por categoría | NexoLIVE</title>
+
+        <!-- Hoja de estilos común de la marca (colores, tipografía, container) -->
+        <link rel="stylesheet" href="./styles.css">
+
+        <!-- Estilos específicos de esta página (la tabla del reporte) -->
+        <style>
+            /* Tabla del reporte: fondo blanco, borde fino, esquinas redondeadas */
+            .report-table {
+                width: 100%;                        /* Ocupa todo el ancho del contenedor */
+                border-collapse: collapse;          /* Une los bordes de celdas contiguas */
+                background-color: #FFFFFF;          /* Fondo blanco */
+                border: 1px solid #E2E8F0;          /* Borde gris fino */
+                border-radius: 12px;                /* Esquinas redondeadas */
+                overflow: hidden;                   /* Recorta esquinas de las celdas */
+                margin-top: 20px;                   /* Separación del título de la sección */
+            }
+            /* Celdas del encabezado y del cuerpo (padding común) */
+            .report-table th,
+            .report-table td {
+                padding: 14px 18px;                 /* Espacio interno (vertical 14, horizontal 18) */
+                text-align: left;                   /* Texto alineado a la izquierda */
+                border-bottom: 1px solid #E2E8F0;   /* Línea gris que separa filas */
+            }
+            /* Encabezado de la tabla: fondo azul marino y texto blanco */
+            .report-table th {
+                background-color: #1E1B4B;          /* Azul marino de la marca */
+                color: #FFFFFF;                     /* Texto blanco */
+                font-weight: 700;                   /* Negrita */
+            }
+            /* Quitamos el borde inferior de la última fila (se ve raro) */
+            .report-table tr:last-child td {
+                border-bottom: none;
+            }
+            /* Al pasar el mouse por una fila, se marca con fondo muy claro */
+            .report-table tr:hover td {
+                background-color: #FAFAF9;          /* Fondo casi blanco */
+            }
+            /* Columnas numéricas: alineadas a la derecha y con dígitos tabulares */
+            .report-table td.num {
+                text-align: right;                  /* Alineado a la derecha */
+                font-variant-numeric: tabular-nums; /* Números del mismo ancho (se alinean) */
+            }
+            /* Mensaje de "cargando" o "sin datos" */
+            .report-status {
+                padding: 20px;                      /* Espacio interno */
+                color: #64748B;                     /* Gris azulado */
+                text-align: center;                 /* Centrado */
+            }
+            /* Caja de error (si la API no responde) */
+            .report-error {
+                padding: 20px;                      /* Espacio interno */
+                color: #B91C1C;                     /* Rojo oscuro */
+                background-color: #FEF2F2;          /* Fondo rojo muy claro */
+                border: 1px solid #FECACA;          /* Borde rojo suave */
+                border-radius: 12px;                /* Esquinas redondeadas */
+                margin-top: 20px;                   /* Separación del título */
+            }
+        </style>
+    </head>
+    <body>
+
+        <!-- Enlace para volver al inicio (usa la clase .back-link de styles.css) -->
+        <div class="container">
+            <a href="./index.html" class="back-link">← Volver al inicio</a>
+        </div>
+
+        <!-- Contenido principal -->
+        <main class="container" style="padding: 0 0 60px;">
+
+            <!-- Título y descripción de la página -->
+            <div class="section-heading">
+                <h2>Reporte por categoría (H10.4)</h2>
+                <p>Eventos y tickets agrupados por categoría (JOIN + GROUP BY).</p>
+            </div>
+
+            <!-- Contenedor donde el JS inyectará la tabla o los mensajes.
+                 El archivo reporte-categoria.js busca este id con querySelector. -->
+            <div id="report-container">
+                <p class="report-status">Cargando reporte...</p>
+            </div>
+
+        </main>
+
+        <!-- Script que hace fetch al endpoint de la API y pinta la tabla -->
+        <!-- 'defer' indica al navegador que lo ejecute después de parsear el HTML -->
+        <script src="./reporte-categoria.js" defer></script>
+    </body>
+</html>

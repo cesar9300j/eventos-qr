@@ -16,40 +16,77 @@
 // En la defensa te preguntarán: ¿qué es un descriptor?, ¿por qué hay que cerrarlo?,
 // ¿qué pasa si el proceso muere sin cerrarlo?
 
-import { open, mkdir } from 'node:fs/promises'; // 'mkdir' sirve para crear carpetas.
-import { dirname } from 'node:path'; // 'dirname' sirve para extraer la ruta de una carpeta.
+// Importamos herramientas de Node.js para manejar archivos de forma asíncrona:
+// - open: abre un archivo y devuelve un FileHandle (descriptor).
+// - mkdir: crea una carpeta si no existe.
+import { open, mkdir } from 'node:fs/promises';
 
+// dirname: recibe una ruta de archivo y devuelve solo la ruta de la carpeta.
+// Ejemplo: dirname('./data/operaciones.log') -> './data'
+import { dirname } from 'node:path';
+
+// 'export type' define un tipo (interfaz) que otros archivos pueden usar.
+// OperationLog describe qué métodos debe tener un objeto log.
 export type OperationLog = {
+  // write: escribe una nueva entrada en el log.
+  // entry es un objeto con:
+  // - action: texto (ej. "create", "update", "delete")
+  // - entity: texto (ej. "event", "attendee")
+  // - id?: número OPCIONAL (el '?' indica que puede venir o no)
+  // Devuelve Promise<void>: una promesa que se resuelve cuando termina de escribir.
   write(entry: { action: string; entity: string; id?: number }): Promise<void>;
+
+  // close: cierra el descriptor de archivo y libera el recurso.
+  // Devuelve Promise<void> porque el cierre también es asíncrono.
   close(): Promise<void>;
 };
 
+// 'export async function' declara una función exportada y asíncrona
+// (puede usar await dentro).
+// path: string es la ruta del archivo log que queremos abrir.
+// Promise<OperationLog> indica que la función devolverá una promesa
+// que, al resolverse, entregará un objeto OperationLog.
 export async function openOperationLog(path: string): Promise<OperationLog> {
-  // 1. Extraemos la ruta de la carpeta (por ejemplo, si path es './data/log.txt', folder será './data').
+  // 1. Extraemos la ruta de la carpeta que contiene el archivo.
+  // Si path es './data/operaciones.log', folder será './data'.
   const folder = dirname(path);
-  
-  // 2. Creamos la carpeta si no existe. El { recursive: true } evita errores si ya estaba creada.
+
+  // 2. Creamos la carpeta si no existe.
+  // { recursive: true } permite crear carpetas intermedias y evita errores
+  // si la carpeta ya existe.
   await mkdir(folder, { recursive: true });
 
-  // 3. Abrimos el archivo. El 'a' significa "append" (agregar al final).
+  // 3. Abrimos el archivo en modo 'a' (append = agregar al final).
+  // Si el archivo no existe, open lo crea automáticamente.
+  // 'handle' es un FileHandle: el descriptor de archivo que asigna el sistema operativo.
   const handle = await open(path, 'a');
-  
-  // 4. Imprimimos el número del descriptor en consola.
+
+  // 4. Imprimimos el número del descriptor (handle.fd) en consola.
+  // Es útil para ver que el sistema operativo nos prestó un descriptor real.
   console.log(`[Log] Archivo abierto. Descriptor: ${handle.fd}`);
 
+  // 5. Devolvemos un objeto que cumple el tipo OperationLog.
   return {
-    // Método para escribir una nueva operación en el archivo.
+    // Implementación del método write.
+    // 'async' porque usaremos await dentro.
     async write(entry: { action: string; entity: string; id?: number }): Promise<void> {
-      // Convertimos el objeto a texto JSON y le agregamos un salto de línea (\n).
+      // Convertimos el objeto a texto JSON (una sola línea) y le agregamos '\n'
+      // para que cada operación quede en una línea distinta dentro del archivo.
       const line = JSON.stringify(entry) + '\n';
-      // Escribimos la línea en el archivo usando el descriptor.
+
+      // Escribimos la línea en el archivo usando el descriptor (handle).
+      // await espera a que el disco termine de escribir antes de continuar.
       await handle.write(line);
     },
-    
-    // Método para cerrar el archivo cuando el servidor se apague.
+
+    // Implementación del método close.
     async close(): Promise<void> {
-      // Cerramos el descriptor. ¡Esto libera los recursos del sistema!
+      // Cerramos el descriptor de archivo.
+      // Esto es IMPORTANTE: libera el descriptor y permite que el sistema
+      // operativo reutilice ese recurso.
       await handle.close();
+
+      // Avisamos en consola que el descriptor fue liberado.
       console.log(`[Log] Archivo cerrado. Descriptor liberado.`);
     }
   };
