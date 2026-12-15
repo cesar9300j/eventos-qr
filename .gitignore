@@ -15,6 +15,9 @@ blob-report/
 *.log
 data/
 
+# Archivo temporal del benchmark H5.4 (Bonus): se regenera al correr el script
+tmp/
+
 # Sistema operativo y editores
 .DS_Store
 Thumbs.db
